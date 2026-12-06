@@ -41,7 +41,9 @@ test("bytes use binary units and never lose sub-kilobyte values", () => {
 test("calendar days render in UTC and keep their day", () => {
   assert.equal(en.date("2026-12-06"), "6 December 2026");
   assert.equal(en.date("2026-12-06", "short"), "6 Dec 2026");
-  assert.match(en.date("2026-12-06", "long"), /^Sunday, 6 December 2026$/);
+  // Older ICU data omits the comma after the weekday ("Sunday 6 December 2026"),
+  // so assert the parts we own and let the CLDR punctuation vary.
+  assert.match(en.date("2026-12-06", "long"), /^Sunday,? 6 December 2026$/);
   assert.match(ar.date("2026-12-06"), /ديسمبر/);
   assert.match(ar.date("2026-12-06"), /2026/);
   assert.equal(arabicDigits.test(ar.date("2026-12-06")), false);
