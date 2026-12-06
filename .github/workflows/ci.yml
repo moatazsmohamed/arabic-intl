@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Smoke test both module formats
+        run: |
+          node -e "const m = require('./dist/cjs/index.js'); if (typeof m.createFormatter !== 'function') process.exit(1)"
+          node --input-type=module -e "import('./dist/esm/index.js').then((m) => { if (typeof m.createFormatter !== 'function') process.exit(1) })"
+      - run: npm run pack:check
