@@ -80,7 +80,7 @@ en.relative("2026-12-03T12:00:00Z"); // "3 days ago"
 | method | Arabic (ar-EG) | English (en-GB) |
 | --- | --- | --- |
 | `number(1234.567, 2)` | `1,234.57` | `1,234.57` |
-| `compact(12500)` | `12.5 ألف` | `12.5K` |
+| `compact(12500)` | `12.5 ألف` | `12.5k` |
 | `percent(0.425)` | `42.5%` | `42.5%` |
 | `delta(-0.12)` | `−12%` | `−12%` |
 | `currency(1500, "USD")` | `1,500.00 US$` | `US$1,500.00` |
@@ -94,7 +94,7 @@ en.relative("2026-12-03T12:00:00Z"); // "3 days ago"
 | `relative("2026-12-05T12:00:00Z")` | `أمس` | `yesterday` |
 | `duration(200)` | `3س 20د` | `3س 20د` |
 | `clock(200000)` | `00:03:20` | `00:03:20` |
-| `greeting()` | `صباح الخير` / `نهارك سعيد` / `مساء الخير` | same |
+| `greeting()` | `صباح الخير` / `نهارك سعيد` / `مساء الخير` | Arabic only |
 | `today()` | `2026-12-06` | `2026-12-06` |
 
 Notes:
@@ -104,6 +104,8 @@ Notes:
 - `bytes` uses binary units (1024), because storage meters count bytes, not decimal GB.
 - `date` accepts `"short" | "medium" | "long"`. Styles are explicit rather than
   `Intl` `dateStyle`, because CLDR renders Arabic `medium` as the numeric `06/12/2026`.
+- `greeting` answers in Arabic by design: it is the string an Arabic app puts above the
+  dashboard, not a translated label.
 - `duration` labels are Arabic by default (`س`, `د`). Pass your own:
   `f.duration(200, { hour: "h", minute: "m" })` returns `"3h 20m"`.
 - Some `Intl` output carries invisible direction marks around `%` and currency symbols.
