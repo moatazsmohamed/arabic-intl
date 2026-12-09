@@ -1,0 +1,71 @@
+{
+  "name": "arabic-intl",
+  "version": "0.1.0",
+  "description": "Arabic-first formatting and timezone-safe date utilities built on Intl. Zero dependencies, fully typed.",
+  "keywords": [
+    "arabic",
+    "rtl",
+    "intl",
+    "i18n",
+    "localization",
+    "date",
+    "timezone",
+    "number-format",
+    "currency",
+    "relative-time",
+    "plural"
+  ],
+  "license": "MIT",
+  "author": "Moataz Mohamed <mtzm2225@gmail.com> (https://github.com/moatazsmohamed)",
+  "homepage": "https://github.com/moatazsmohamed/arabic-intl#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moatazsmohamed/arabic-intl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/moatazsmohamed/arabic-intl/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc -p tsconfig.build.esm.json && tsc -p tsconfig.build.cjs.json && node scripts/postbuild.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
