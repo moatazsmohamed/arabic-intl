@@ -1,6 +1,6 @@
 {
   "name": "arabic-intl",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Arabic-first formatting and timezone-safe date utilities built on Intl. Zero dependencies, fully typed.",
   "keywords": [
     "arabic",
