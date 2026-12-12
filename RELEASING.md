@@ -24,11 +24,9 @@ Pushing the tag publishes to npm and creates the GitHub Release. A normal push t
   a trusted publisher, and since 2026 it only enrolls security keys/passkeys
   (TOTP enrollment is gone). Set it up from a browser that has one:
   npmjs.com -> Account -> Two-Factor Authentication. Save the recovery codes.
-- **Private repository.** npm stopped accepting private source repositories for
-  provenance in July 2023, so the workflow does not request an attestation
-  (`--provenance` fails the publish) and the package has no "Built and signed on
-  GitHub Actions" badge. Trusted publishing itself works either way. Make the
-  repository public if that badge matters.
+- **Public repository.** npm only verifies provenance for public source
+  repositories, so this repo has to stay public for the "Built and signed on
+  GitHub Actions" badge; making it private again silently drops the attestation.
 
 ## Cut a release
 
@@ -59,7 +57,7 @@ From the GitHub website, without a clone:
 
 Both paths end the same way: the tag push starts the `Release` workflow, which
 runs `npm ci`, the typecheck, the 28 tests and the build, checks that the tag
-matches `package.json`, publishes with `--access public`, then
+matches `package.json`, publishes with `--provenance --access public`, then
 creates or updates the GitHub Release with the changelog section as its notes.
 
 ## Dry run
