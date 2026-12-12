@@ -16,7 +16,7 @@ on:
 
 permissions:
   contents: write   # create the GitHub Release
-  id-token: write   # npm trusted publishing and the provenance attestation
+  id-token: write   # npm trusted publishing (OIDC)
 
 concurrency:
   group: release-${{ github.ref }}
@@ -48,9 +48,9 @@ jobs:
             exit 1
           fi
 
-      - name: Publish to npm with provenance
+      - name: Publish to npm (trusted publishing)
         if: github.event_name == 'push' || inputs.dry_run == false
-        run: npm publish --provenance --access public
+        run: npm publish --access public
 
       - name: Create the GitHub Release from CHANGELOG.md
         if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || inputs.dry_run == false)
