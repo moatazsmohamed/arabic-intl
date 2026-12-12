@@ -4,13 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-12
 
 ### Changed
 
-- Releases now publish from GitHub Actions on a version tag, with an npm
-  provenance attestation, and the GitHub Release notes come from this file.
-  See `RELEASING.md`.
+- Releases now publish from GitHub Actions on a version tag through npm
+  trusted publishing (OIDC), with no long-lived npm token. The GitHub Release
+  notes come from this file. See `RELEASING.md`.
+
+### Removed
+
+- `--provenance` from the publish step. npm stopped accepting private source
+  repositories for provenance in July 2023, so the flag only fails the publish;
+  the package is still published through OIDC.
 
 ## [0.1.0] - 2026-12-06
 
