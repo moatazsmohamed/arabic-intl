@@ -9,14 +9,11 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Releases now publish from GitHub Actions on a version tag through npm
-  trusted publishing (OIDC), with no long-lived npm token. The GitHub Release
-  notes come from this file. See `RELEASING.md`.
-
-### Removed
-
-- `--provenance` from the publish step. npm stopped accepting private source
-  repositories for provenance in July 2023, so the flag only fails the publish;
-  the package is still published through OIDC.
+  trusted publishing (OIDC), with no long-lived npm token, and the publish
+  carries a provenance attestation. The GitHub Release notes come from this
+  file. See `RELEASING.md`.
+- The repository is public, which npm requires to verify the provenance
+  attestation and show the "Built and signed on GitHub Actions" badge.
 
 ## [0.1.0] - 2026-12-06
 
