@@ -245,7 +245,7 @@
           cell("normalizeArabic()", normalizeArabic(text)),
           cell("normalizeArabic(taMarbuta)", normalizeArabic(text, { taMarbuta: true })),
           cell("compareArabic(.., \"احمد\")", String(compareArabic(text, "احمد"))),
-          cell("sortArabic()", sortArabic([...sample, text]).join(" · ")),
+          cell("sortArabic()", sortArabic([...new Set([...sample, text])]).join(" · ")),
           cell("hasBidiConflict()", String(hasBidiConflict(withDigits))),
           cell(
             "bidiIsolate()",
