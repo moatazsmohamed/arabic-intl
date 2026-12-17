@@ -4,7 +4,22 @@ A release is three things: one version number, one changelog section, one tag.
 Pushing the tag publishes to npm and creates the GitHub Release. A normal push to
 `main` never publishes.
 
-## One-time setup
+## How the publish step authenticates
+
+The publish step reads `NPM_TOKEN` from the repository secrets: a granular npm
+access token named `github-actions-release`, publish-only on this package,
+expiring after 30 days. `actions/setup-node` turns it into `.npmrc`. With the
+secret absent the step falls back to npm trusted publishing over OIDC (below),
+which needs 2FA on the npm account plus the Trusted Publisher entry.
+
+To rotate the token: npmjs.com -> Access Tokens -> the `github-actions-release`
+token -> regenerate, then update the repository secret with the new value.
+
+## Trusted publishing (the durable setup)
+
+npm restricts tokens that cannot answer a 2FA challenge for publishing from
+January 2027, so the token above is a bridge. The permanent setup is trusted
+publishing, which needs a security key or passkey on the npm account.
 
 - **Trusted publisher on npm.** On npmjs.com, open the `arabic-intl` package →
   Settings → Trusted Publisher → GitHub Actions and enter:

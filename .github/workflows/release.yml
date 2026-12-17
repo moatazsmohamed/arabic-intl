@@ -50,6 +50,10 @@ jobs:
 
       - name: Publish to npm with provenance
         if: github.event_name == 'push' || inputs.dry_run == false
+        env:
+          # A granular npm token, publish-only on this package. When the secret
+          # is absent the step falls back to trusted publishing over OIDC.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
 
       - name: Create the GitHub Release from CHANGELOG.md

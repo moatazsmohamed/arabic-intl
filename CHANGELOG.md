@@ -8,10 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Releases now publish from GitHub Actions on a version tag through npm
-  trusted publishing (OIDC), with no long-lived npm token, and the publish
-  carries a provenance attestation. The GitHub Release notes come from this
-  file. See `RELEASING.md`.
+- Releases publish from GitHub Actions on a version tag, and the publish
+  carries a provenance attestation. The publish step authenticates with a
+  scoped npm token from the repository secrets and falls back to npm trusted
+  publishing over OIDC when that secret is absent. The GitHub Release notes
+  come from this file. See `RELEASING.md`.
 - The repository is public, which npm requires to verify the provenance
   attestation and show the "Built and signed on GitHub Actions" badge.
 
