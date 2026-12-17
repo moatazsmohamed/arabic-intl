@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- Phone numbers: `formatPhone()`, `normalizePhone()` and `isMobile()`, with plans for
+  Egypt, Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain, Oman, Jordan, Iraq, Morocco,
+  Tunisia, Algeria, Libya and Sudan. `f.phone()` uses the formatter's `country`.
+- Month names for both calendars: `monthName()`, `monthNames()`, `GREGORIAN_MONTHS`,
+  `HIJRI_MONTHS`, and `f.monthName()`.
+- `f.range()`, `f.dateRange()`, `f.page()` and `f.separators()`: numeric ranges, date
+  periods that drop what both ends share, a page counter, and the locale's separators.
+- `currencyToWords(amount, code, { fractions: true })` writes the smaller unit too, and
+  the currency table grew to 21 codes with their fractions (قرش، هللة، فلس، سنتيم، مليم).
+- `examples/`: a Node script, a React component and a Next.js App Router page, each
+  installed against the published package and run in CI.
+- `npm run bench`: a fixed-time benchmark of the calls an app makes in a render loop.
+
+### Changed
+
+- The demo page is a playground: type any number, date, text or phone number and every
+  function runs on it live, with copy-ready code under each result.
+- Faster hot paths. `Intl` formatters are cached by a cheap string key instead of a
+  `JSON.stringify` of an options object, and `hijri()` caches its calendar formatters,
+  which took it from about 8k to 277k calls a second. `relative()` and `durationWords()`
+  no longer build their constant tables per call.
+- Tests: 80, up from 63.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

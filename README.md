@@ -109,6 +109,12 @@ en.relative("2026-12-03T12:00:00Z"); // "3 days ago"
 | `time("2026-12-06T22:30:00Z")` | `12:30 ص` | `00:30` |
 | `relative("2026-12-05T12:00:00Z")` | `أمس` | `yesterday` |
 | `hijri("2026-12-17T00:00:00Z")` | `8 رجب 1448 هـ` | `8 Rajab 1448 AH` |
+| `monthName(12)` | `ديسمبر` | `December` |
+| `range(1000, 5000)` | `1,000–5,000` | `1,000–5,000` |
+| `dateRange("2026-12-03", "2026-12-05")` | `من 3 إلى 5 ديسمبر 2026` | — |
+| `page(3, 12)` | `صفحة 3 من 12` | — |
+| `separators()` | `,` and `.` | `,` and `.` |
+| `phone("01012345678")` | `0101 234 5678` | — |
 | `duration(200)` | `3س 20د` | `3س 20د` |
 | `durationWords(200)` | `3 ساعات و20 دقيقة` | — |
 | `ordinal(21)` | `الحادي والعشرون` | — |
@@ -142,9 +148,19 @@ currencyToWords(2);               // "جنيهان مصريان"
 currencyToWords(250, "USD");      // "مائتان وخمسون دولاراً أمريكياً"
 ```
 
-`currencyToWords` knows EGP, USD, EUR, SAR, AED, KWD, QAR and JOD, and agrees the currency
-noun with the amount (جنيه، جنيهان، جنيهات، جنيهاً). For anything else, pass your own
-forms to `currencyForm`.
+`currencyToWords` knows EGP, USD, GBP, EUR, CHF, TRY, SAR, AED, KWD, BHD, OMR, QAR, JOD,
+IQD, LYD, SDG, SYP, LBP, MAD, TND and DZD, and agrees the currency noun with the amount
+(جنيه، جنيهان، جنيهات، جنيهاً). For anything else, pass your own forms to `currencyForm`.
+
+With `{ fractions: true }` the smaller unit follows the amount, which is what an invoice
+footer needs:
+
+```ts
+currencyToWords(1500.75, "EGP", { fractions: true });
+// "ألف وخمسمائة جنيه مصري وخمسة وسبعون قرشاً"
+currencyToWords(0.5, "KWD", { fractions: true });
+// "صفر دينار كويتي وخمسمائة فلس"
+```
 
 ## Hijri dates
 
@@ -162,6 +178,54 @@ hijriDate("2026-12-17T00:00:00Z", { numbering: "arab" });                 // "٨
 Umm al-Qura (`islamic-umalqura`) is the calendar Egypt, Saudi Arabia and the Gulf use for
 civil dates. The parts are numbers, so you can compare or store them; the formatter's
 `hijri()` uses its own timezone and digit setting.
+
+## Phone numbers
+
+A number is stored once (E.164) and shown the way its country writes it. The plans cover
+EG, SA, AE, KW, QA, BH, OM, JO, IQ, MA, TN, DZ, LY and SD.
+
+```ts
+import { formatPhone, normalizePhone, isMobile, PHONE_PLANS } from "arabic-intl";
+
+formatPhone("01012345678");                              // "0101 234 5678"
+formatPhone("01012345678", { style: "international" });  // "+20 101 234 5678"
+formatPhone("01012345678", { style: "compact" });        // "+201012345678"
+formatPhone("+966512345678", { country: "SA" });         // "0512 345 678"
+formatPhone("+96550123456", { country: "KW" });          // "5012 3456"
+
+normalizePhone("0020 101 234 5678");  // "+201012345678"
+isMobile("01012345678");              // true
+isMobile("0223456789");               // false — a landline
+```
+
+`formatPhone` also takes input that is already formatted, with brackets, dashes or
+spaces. `PHONE_PLANS` is exported if you need the country code or the pattern yourself.
+
+## Month names
+
+```ts
+import { monthName, monthNames } from "arabic-intl";
+
+monthName(12);                            // "ديسمبر"
+monthName(9, { calendar: "hijri" });      // "رمضان"
+monthNames({ calendar: "hijri" });        // ["محرم", "صفر", …] — twelve names for a select
+```
+
+The formatter has the same call: `f.monthName(1)`, `f.monthName(9, "hijri")`.
+
+## Ranges, page labels and separators
+
+```ts
+f.range(1000, 5000);                          // "1,000–5,000"
+f.dateRange("2026-12-03", "2026-12-05");      // "من 3 إلى 5 ديسمبر 2026"
+f.dateRange("2026-12-30", "2027-01-02");      // "من 30 ديسمبر 2026 إلى 2 يناير 2027"
+f.page(3, 12);                                // "صفحة 3 من 12"
+f.separators();                               // { group: ",", decimal: "." }
+```
+
+`dateRange` drops what both ends share, the way a report writes a period. `separators()`
+returns the characters the locale actually uses, which is what a text field needs when it
+accepts a typed amount.
 
 ## Calendar-day helpers
 
@@ -231,6 +295,45 @@ gendered("female", { male: "أنت", female: "أنتِ" }); // "أنتِ"
 
 <https://moatazsmohamed.github.io/arabic-intl/> runs the published package in the page, so
 you can type an amount, a date or a count and see what each function returns.
+
+## Examples
+
+Three working projects in [`examples/`](./examples), each installed against the published
+package and run in CI:
+
+| example | what it shows | how it is tested |
+| --- | --- | --- |
+| [`examples/node`](./examples/node) | an invoice printed by a plain Node script | `node --test` |
+| [`examples/react`](./examples/react) | a React invoice card, JSX and all | `react-dom/server` render assertions |
+| [`examples/next-app`](./examples/next-app) | a Next.js App Router page rendered on the server | `next build` prerenders it |
+
+```bash
+cd examples/node && npm install && npm start
+```
+
+## Benchmark
+
+```bash
+npm run bench
+```
+
+A fixed-time benchmark of the calls an app makes in a render loop, on the built package.
+On a Node 22 x64 machine:
+
+| case | ops/sec | ns/op |
+| --- | --- | --- |
+| `number()` | 3.4M | 293 |
+| `currency()` | 2.2M | 446 |
+| `date()` | 560k | 1786 |
+| `relative()` | 1.3M | 761 |
+| `hijri()` | 277k | 3606 |
+| `numberToArabicWords()` | 6.2M | 162 |
+| `currencyToWords()` | 4.2M | 240 |
+| `formatPhone()` | 4.1M | 244 |
+
+The `Intl` formatters are cached by a cheap string key instead of a `JSON.stringify` of
+an options object, and `hijri()` caches its calendar formatters too: building one costs
+about 100µs, so caching took it from 8k to 277k calls a second.
 
 ## Requirements
 
@@ -321,6 +424,12 @@ normalizeArabic("مُحَمَّد");       // "محمد"
 | `address` | `f.address("مريم")` مع `gender: "female"` | `أهلاً بكِ يا مريم` |
 | `greeting` | `f.greeting()` | `صباح الخير` / `نهارك سعيد` / `مساء الخير` |
 | `today` | `f.today()` | تاريخ اليوم في منطقة الـformatter |
+| `monthName` | `f.monthName(9, "hijri")` | `رمضان` |
+| `range` | `f.range(1000, 5000)` | `1,000–5,000` |
+| `dateRange` | `f.dateRange("2026-12-03", "2026-12-05")` | `من 3 إلى 5 ديسمبر 2026` |
+| `page` | `f.page(3, 12)` | `صفحة 3 من 12` |
+| `separators` | `f.separators()` | `{ group: ",", decimal: "." }` |
+| `phone` | `f.phone("01012345678")` | `0101 234 5678` |
 
 ### الأرقام بالحروف (التفقيط)
 
@@ -339,12 +448,41 @@ currencyToWords(1500);       // "ألف وخمسمائة جنيه مصري"
 hijriParts("2026-12-17T00:00:00Z", { timeZone: "Africa/Cairo" });
 // { year: 1448, month: 7, day: 8, monthName: "رجب" }
 
+### أرقام الموبايل
+
+```ts
+import { formatPhone, normalizePhone, isMobile } from "arabic-intl";
+
+formatPhone("01012345678");                             // "0101 234 5678"
+formatPhone("01012345678", { style: "international" }); // "+20 101 234 5678"
+formatPhone("+966512345678", { country: "SA" });        // "0512 345 678"
+normalizePhone("0020 101 234 5678");                    // "+201012345678"
+isMobile("0223456789");                                 // false — أرضي
+```
+
+الخطط موجودة لمصر والسعودية والإمارات والكويت وقطر والبحرين وعمان والأردن والعراق والمغرب
+وتونس والجزائر وليبيا والسودان.
+
+### الفترات وأرقام الصفحات
+
+```ts
+f.range(1000, 5000);                     // "1,000–5,000"
+f.dateRange("2026-12-03", "2026-12-05"); // "من 3 إلى 5 ديسمبر 2026"
+f.page(3, 12);                           // "صفحة 3 من 12"
+f.separators();                          // { group: ",", decimal: "." }
+```
+
 sortArabic(["زيد", "أحمد", "باسم"]);   // ["أحمد", "باسم", "زيد"]
 compareArabic("أحمد", "احمد");         // 0
 normalizeArabic("مصطفى");              // "مصطفي"
 bidiIsolate("12 GB");                  // عزل الرقم والوحدة داخل نص عربي
 hasBidiConflict("أضف 12 ملف");          // true
 ```
+
+### أمثلة جاهزة
+
+في مجلد [`examples/`](./examples) تلات مشاريع شغالة ومختبرة في CI: سكربت Node بيطبع فاتورة،
+وكومبوننت React، وصفحة Next.js App Router بتترندر على السيرفر.
 
 ### المتطلبات
 

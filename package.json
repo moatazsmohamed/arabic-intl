@@ -1,6 +1,6 @@
 {
   "name": "arabic-intl",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Arabic-first formatting, dates, numbers in words, Hijri and sorting built on Intl. Zero dependencies, fully typed.",
   "keywords": [
     "arabic",
@@ -19,7 +19,10 @@
     "tafqit",
     "collation",
     "bidi",
-    "arabic-numbers"
+    "arabic-numbers",
+    "phone",
+    "month-names",
+    "playground"
   ],
   "license": "MIT",
   "author": "Moataz Mohamed <mtzm2225@gmail.com> (https://github.com/moatazsmohamed)",
