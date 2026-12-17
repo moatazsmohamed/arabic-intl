@@ -1,0 +1,18 @@
+{
+  "name": "arabic-intl-example-react",
+  "private": true,
+  "type": "module",
+  "description": "A React component that renders an Arabic invoice card with arabic-intl, tested with react-dom/server.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "arabic-intl": "^0.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

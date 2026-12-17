@@ -27,3 +27,27 @@ jobs:
           node -e "const m = require('./dist/cjs/index.js'); if (typeof m.createFormatter !== 'function') process.exit(1)"
           node --input-type=module -e "import('./dist/esm/index.js').then((m) => { if (typeof m.createFormatter !== 'function') process.exit(1) })"
       - run: npm run pack:check
+
+  examples:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - example: node
+            command: npm test
+          - example: react
+            command: npm test
+          - example: next-app
+            command: npm run build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the example against the published package
+        run: npm install
+        working-directory: examples/${{ matrix.example }}
+      - name: Run it
+        run: ${{ matrix.command }}
+        working-directory: examples/${{ matrix.example }}

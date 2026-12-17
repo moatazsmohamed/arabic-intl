@@ -1,0 +1,13 @@
+{
+  "name": "arabic-intl-example-node",
+  "private": true,
+  "type": "module",
+  "description": "A plain Node script that prints an Arabic invoice line with arabic-intl.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "arabic-intl": "^0.3.0"
+  }
+}

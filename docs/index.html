@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>arabic-intl — جرّب الدوال</title>
-    <meta name="description" content="جرّب دوال arabic-intl مباشرة في المتصفح: تنسيق الأرقام والعملات، التواريخ الهجرية، الأرقام بالحروف، والترتيب العربي." />
+    <title>arabic-intl — playground</title>
+    <meta
+      name="description"
+      content="جرّب كل دوال arabic-intl على أرقامك وتواريخك ونصوصك: تنسيق، تفقيط، هجري، ترتيب عربي، هواتف. مع كود جاهز للنسخ تحت كل نتيجة."
+    />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ع</text></svg>" />
     <style>
       :root {
@@ -16,6 +19,7 @@
         --line: #e6e1d9;
         --accent: #0f766e;
         --code: #f4f1ec;
+        --ok: #15803d;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -26,6 +30,7 @@
           --line: #2e2a24;
           --accent: #2dd4bf;
           --code: #221f1a;
+          --ok: #4ade80;
         }
       }
       * { box-sizing: border-box; }
@@ -35,66 +40,110 @@
         color: var(--ink);
         font: 16px/1.7 "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", system-ui, sans-serif;
       }
-      main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
-      header h1 { font-size: 2rem; margin: 0 0 8px; }
-      header p { color: var(--muted); margin: 0 0 8px; }
+      main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 90px; }
+      header h1 { font-size: 2rem; margin: 0 0 6px; }
+      header p { color: var(--muted); margin: 0 0 6px; }
       header a { color: var(--accent); }
-      section {
+      .panel {
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 20px;
-        margin-top: 22px;
+        border-radius: 16px;
+        padding: 18px;
+        margin-top: 20px;
       }
-      h2 { font-size: 1.15rem; margin: 0 0 4px; }
-      .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
-      label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+      .panel h2 { font-size: 1.1rem; margin: 0 0 12px; }
+      .inputs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+      label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
       input[type="text"], input[type="number"], input[type="date"], select {
         width: 100%;
         padding: 9px 12px;
         border: 1px solid var(--line);
-        border-radius: 9px;
+        border-radius: 10px;
         background: var(--bg);
         color: var(--ink);
         font: inherit;
       }
-      .row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
-      table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-      th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-      th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
-      td code, .out {
-        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-        background: var(--code);
-        border-radius: 6px;
-        padding: 2px 6px;
-        direction: ltr;
-        display: inline-block;
-        unicode-bidi: isolate;
+      h3.group {
+        font-size: 0.85rem;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+        margin: 26px 0 10px;
       }
-      .out { padding: 4px 8px; }
-      .marker { color: var(--muted); font-size: 0.8rem; }
-      footer { color: var(--muted); font-size: 0.85rem; margin-top: 30px; text-align: center; }
+      .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .card .fn {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.8rem;
+        color: var(--muted);
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .card .out {
+        font-size: 1.05rem;
+        word-break: break-word;
+        margin: 0 0 8px;
+      }
+      .card .code {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--code);
+        border-radius: 8px;
+        padding: 6px 8px;
+      }
+      .card .code code {
+        flex: 1;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        direction: ltr;
+        unicode-bidi: isolate;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      button.copy {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--muted);
+        border-radius: 7px;
+        font: inherit;
+        font-size: 0.75rem;
+        padding: 3px 8px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button.copy.done { color: var(--ok); border-color: var(--ok); }
+      footer { color: var(--muted); font-size: 0.85rem; margin-top: 34px; text-align: center; }
+      .note { color: var(--muted); font-size: 0.8rem; }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <h1>arabic-intl</h1>
-        <p>تنسيق وتواريخ وأرقام بالحروف وتقويم هجري وترتيب عربي — مبنية على <code>Intl</code> وحدها، بدون أي اعتماديات.</p>
+        <h1>arabic-intl playground</h1>
         <p>
-          <a href="https://www.npmjs.com/package/arabic-intl">الحزمة على npm</a> ·
-          <a href="https://github.com/moatazsmohamed/arabic-intl">الكود على GitHub</a> ·
+          اكتب رقمك أو تاريخك أو نصك، وشوف كل الدوال عليه لحظيًا. تحت كل نتيجة كود جاهز للنسخ.
+        </p>
+        <p>
+          <a href="https://www.npmjs.com/package/arabic-intl">npm</a> ·
+          <a href="https://github.com/moatazsmohamed/arabic-intl">GitHub</a> ·
+          <a href="https://github.com/moatazsmohamed/arabic-intl#readme">README</a> ·
           <code>npm install arabic-intl</code>
         </p>
       </header>
 
-      <section>
-        <h2>الأرقام والعملة</h2>
-        <p class="hint">اكتب أي مبلغ وشوف كل دوال التنسيق عليه.</p>
-        <div class="row">
+      <section class="panel">
+        <h2>المدخلات</h2>
+        <div class="inputs">
           <div>
-            <label for="amount">المبلغ</label>
-            <input id="amount" type="number" value="1500" step="any" />
+            <label for="amount">رقم / مبلغ</label>
+            <input id="amount" type="number" value="1500.75" step="any" />
           </div>
           <div>
             <label for="currency">العملة</label>
@@ -104,6 +153,7 @@
               <option value="SAR">SAR — ريال سعودي</option>
               <option value="AED">AED — درهم</option>
               <option value="KWD">KWD — دينار كويتي</option>
+              <option value="MAD">MAD — درهم مغربي</option>
             </select>
           </div>
           <div>
@@ -113,60 +163,33 @@
               <option value="arab">هندية ٠١٢٣</option>
             </select>
           </div>
-        </div>
-        <table>
-          <tbody id="amountOut"></tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2>التواريخ</h2>
-        <p class="hint">التاريخ المجرد يوم في التقويم، والـtimestamp لحظة تُعرض في منطقة القاهرة.</p>
-        <div class="row">
           <div>
             <label for="day">تاريخ</label>
             <input id="day" type="date" value="2026-12-17" />
           </div>
           <div>
-            <label for="instant">لحظة (UTC)</label>
+            <label for="instant">لحظة (ISO)</label>
             <input id="instant" type="text" value="2026-12-17T22:30:00Z" />
           </div>
-        </div>
-        <table>
-          <tbody id="dateOut"></tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2>الجمع والأرقام بالحروف</h2>
-        <div class="row">
           <div>
-            <label for="count">العدد</label>
+            <label for="count">عدد صحيح (جمع/مدة)</label>
             <input id="count" type="number" value="3" step="1" />
           </div>
-        </div>
-        <table>
-          <tbody id="countOut"></tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2>النصوص والترتيب</h2>
-        <p class="hint">جرّب كلمة فيها تشكيل أو همزات، وشوف الترتيب والتنظيف.</p>
-        <div class="row">
           <div>
-            <label for="text">كلمة أو جملة</label>
+            <label for="text">نص عربي</label>
             <input id="text" type="text" value="مُحَمَّد" />
           </div>
+          <div>
+            <label for="phone">رقم موبايل</label>
+            <input id="phone" type="text" value="01012345678" />
+          </div>
         </div>
-        <table>
-          <tbody id="textOut"></tbody>
-        </table>
       </section>
 
+      <div id="results"></div>
+
       <footer>
-        الحزمة منشورة مع provenance موقّع من GitHub Actions. هذه الصفحة تحمّل النسخة المنشورة
-        نفسها من jsDelivr.
+        الحزمة منشورة بـprovenance موقّع من GitHub Actions، والصفحة دي بتحمّل النسخة المنشورة نفسها.
       </footer>
     </main>
 
@@ -175,86 +198,220 @@
         createFormatter,
         numberToArabicWords,
         currencyToWords,
+        monthName,
+        monthNames,
         normalizeArabic,
         sortArabic,
         compareArabic,
         bidiIsolate,
         hasBidiConflict,
+        stripBidiMarks,
         arabicPlural,
         arabicPluralCategory,
-      } from "https://cdn.jsdelivr.net/npm/arabic-intl@0.2.0/dist/esm/index.js";
+        formatPhone,
+        isMobile,
+        hijriParts,
+      } from "https://cdn.jsdelivr.net/npm/arabic-intl@0.3.0/dist/esm/index.js";
 
       const $ = (id) => document.getElementById(id);
-      const cell = (label, value) =>
-        `<tr><th><bdi dir="ltr">${label}</bdi></th><td><span class="out">${escapeHtml(String(value))}</span></td></tr>`;
+      const money = (value) => JSON.stringify(value);
 
-      function escapeHtml(value) {
-        return value
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
+      const SAMPLE = ["زيد", "أحمد", "باسم", "مصطفى", "خالد"];
+
+      function read() {
+        return {
+          amount: Number($("amount").value || 0),
+          currency: $("currency").value,
+          numbering: $("numbering").value,
+          day: $("day").value || "2026-12-17",
+          instant: $("instant").value || "2026-12-17T22:30:00Z",
+          count: Math.trunc(Number($("count").value || 0)),
+          text: $("text").value ?? "",
+          phone: $("phone").value ?? "",
+        };
       }
 
-      const sample = ["زيد", "أحمد", "باسم", "مصطفى", "خالد"];
+      function groups(f, v) {
+        const month = Number(v.day.slice(5, 7)) || 1;
+        const laterDay = addDays(v.day, 4);
+        const plural = arabicPlural(v.count, { one: "يوم", two: "يومان", few: "أيام", many: "يوماً", other: "يوم" });
+
+        return [
+          {
+            title: "الأرقام والعملة",
+            cards: [
+              { fn: "number()", out: f.number(v.amount), code: `f.number(${v.amount})` },
+              { fn: "number(value, 2)", out: f.number(v.amount, 2), code: `f.number(${v.amount}, 2)` },
+              { fn: "compact()", out: f.compact(v.amount), code: `f.compact(${v.amount})` },
+              { fn: "percent()", out: f.percent(v.amount / 10000), code: `f.percent(${v.amount / 10000})` },
+              { fn: "delta()", out: f.delta(-0.12), code: "f.delta(-0.12)" },
+              { fn: "currency()", out: f.currency(v.amount, v.currency), code: `f.currency(${v.amount}, ${money(v.currency)})` },
+              { fn: "bytes()", out: f.bytes(v.amount), code: `f.bytes(${v.amount})` },
+              { fn: "range()", out: f.range(v.amount, v.amount * 3), code: `f.range(${v.amount}, ${v.amount * 3})` },
+              { fn: "ordinal()", out: f.ordinal(v.count), code: `f.ordinal(${v.count})` },
+              { fn: "page()", out: f.page(Math.max(1, Math.abs(v.count)), 12), code: `f.page(${Math.max(1, Math.abs(v.count))}, 12)` },
+              { fn: "separators()", out: `${f.separators().group}  ${f.separators().decimal}`, code: "f.separators()" },
+            ],
+          },
+          {
+            title: "التفقيط (الأرقام بالحروف)",
+            cards: [
+              { fn: "currencyWords()", out: f.currencyWords(v.amount, v.currency), code: `f.currencyWords(${v.amount}, ${money(v.currency)})` },
+              {
+                fn: "currencyWords({ fractions: true })",
+                out: f.currencyWords(v.amount, v.currency, { fractions: true }),
+                code: `f.currencyWords(${v.amount}, ${money(v.currency)}, { fractions: true })`,
+              },
+              { fn: "numberToArabicWords()", out: numberToArabicWords(v.amount), code: `numberToArabicWords(${v.amount})` },
+              { fn: "currencyToWords(.., \"USD\")", out: currencyToWords(v.amount, "USD"), code: `currencyToWords(${v.amount}, "USD")` },
+            ],
+          },
+          {
+            title: "التواريخ",
+            cards: [
+              { fn: "date()", out: f.date(v.day), code: `f.date(${money(v.day)})` },
+              { fn: "date(style: \"long\")", out: f.date(v.day, "long"), code: `f.date(${money(v.day)}, "long")` },
+              { fn: "dayMonth()", out: f.dayMonth(v.day), code: `f.dayMonth(${money(v.day)})` },
+              { fn: "monthLabel()", out: f.monthLabel(v.day), code: `f.monthLabel(${money(v.day)})` },
+              { fn: "weekday()", out: f.weekday(v.day), code: `f.weekday(${money(v.day)})` },
+              { fn: "monthName()", out: f.monthName(month), code: `f.monthName(${month})` },
+              { fn: "monthName(.., \"hijri\")", out: f.monthName(month, "hijri"), code: `f.monthName(${month}, "hijri")` },
+              { fn: "monthNames(\"hijri\")", out: monthNames({ calendar: "hijri" }).join(" · "), code: "monthNames({ calendar: \"hijri\" })" },
+              { fn: "dateTime()", out: f.dateTime(v.instant), code: `f.dateTime(${money(v.instant)})` },
+              { fn: "time()", out: f.time(v.instant), code: `f.time(${money(v.instant)})` },
+              { fn: "relative()", out: f.relative(v.instant), code: `f.relative(${money(v.instant)})` },
+              { fn: "hijri()", out: f.hijri(v.instant), code: `f.hijri(${money(v.instant)})` },
+              { fn: "hijri(style: \"short\")", out: f.hijri(v.instant, "short"), code: `f.hijri(${money(v.instant)}, "short")` },
+              { fn: "hijriParts()", out: JSON.stringify(hijriParts(v.instant, { timeZone: "Africa/Cairo" })), code: `hijriParts(${money(v.instant)})` },
+              { fn: "dateRange()", out: f.dateRange(v.day, laterDay), code: `f.dateRange(${money(v.day)}, ${money(laterDay)})` },
+              { fn: "today()", out: f.today(), code: "f.today()" },
+            ],
+          },
+          {
+            title: "الجمع والمدة",
+            cards: [
+              { fn: "arabicPluralCategory()", out: arabicPluralCategory(v.count), code: `arabicPluralCategory(${v.count})` },
+              { fn: "arabicPlural()", out: plural, code: `arabicPlural(${v.count}, { one: "يوم", two: "يومان", few: "أيام", many: "يوماً", other: "يوم" })` },
+              { fn: "duration()", out: f.duration(v.count), code: `f.duration(${v.count})` },
+              { fn: "durationWords()", out: f.durationWords(v.count), code: `f.durationWords(${v.count})` },
+              { fn: "clock()", out: f.clock(v.count * 60000), code: `f.clock(${v.count * 60000})` },
+              { fn: "list()", out: f.list(["أحمد", "مريم", "علي"]), code: 'f.list(["أحمد", "مريم", "علي"])' },
+              { fn: "address()", out: f.address(v.text || "معتز"), code: `f.address(${money(v.text || "معتز")})` },
+            ],
+          },
+          {
+            title: "النصوص والترتيب",
+            cards: [
+              { fn: "normalizeArabic()", out: normalizeArabic(v.text), code: `normalizeArabic(${money(v.text)})` },
+              { fn: "normalizeArabic(taMarbuta)", out: normalizeArabic(v.text, { taMarbuta: true }), code: `normalizeArabic(${money(v.text)}, { taMarbuta: true })` },
+              { fn: "compareArabic(.., \"احمد\")", out: String(compareArabic(v.text, "احمد")), code: `compareArabic(${money(v.text)}, "احمد")` },
+              { fn: "sortArabic()", out: sortArabic([...new Set([...SAMPLE, v.text])]).join(" · "), code: `sortArabic(${money([...new Set([...SAMPLE, v.text])])})` },
+              { fn: "initials()", out: initialsOf(v.text), code: `initials(${money(v.text)})` },
+              { fn: "slugify()", out: slugOf(v.text), code: `slugify(${money(v.text)})` },
+              { fn: "bidiIsolate()", out: bidiIsolate("12 GB").replace(/\u2068/g, "‹FSI›").replace(/\u2069/g, "‹PDI›"), code: 'bidiIsolate("12 GB")' },
+              { fn: "hasBidiConflict()", out: String(hasBidiConflict(`${v.text} 12 GB`)), code: `hasBidiConflict(${money(v.text + " 12 GB")})` },
+              { fn: "stripBidiMarks()", out: stripBidiMarks(`\u200F${v.text}\u200E`), code: `stripBidiMarks("\\u200F" + ${money(v.text)} + "\\u200E")` },
+            ],
+          },
+          {
+            title: "الهاتف",
+            cards: [
+              { fn: "phone()", out: f.phone(v.phone), code: `f.phone(${money(v.phone)})` },
+              { fn: "phone({ style: \"international\" })", out: f.phone(v.phone, { style: "international" }), code: `f.phone(${money(v.phone)}, { style: "international" })` },
+              { fn: "formatPhone(.., { country: \"SA\" })", out: formatPhone(v.phone, { country: "SA" }), code: `formatPhone(${money(v.phone)}, { country: "SA" })` },
+              { fn: "isMobile()", out: String(isMobile(v.phone)), code: `isMobile(${money(v.phone)})` },
+            ],
+          },
+        ];
+      }
+
+      // Small helpers the page needs but the package does not export as-is.
+      function addDays(iso, days) {
+        const date = new Date(`${iso}T00:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+      }
+      function initialsOf(text) {
+        const parts = (text || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "—";
+        if (parts.length === 1) return [...parts[0]].slice(0, 2).join("");
+        return `${[...parts[0]][0]}${[...parts[parts.length - 1]][0]}`;
+      }
+      function slugOf(text) {
+        return (text || "").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+      }
+
+      async function copy(text, button) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = text;
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        button.textContent = "تم النسخ";
+        button.classList.add("done");
+        setTimeout(() => {
+          button.textContent = "نسخ";
+          button.classList.remove("done");
+        }, 1400);
+      }
 
       function render() {
-        const numbering = $("numbering").value;
-        const code = $("currency").value;
-        const amount = Number($("amount").value || 0);
-        const f = createFormatter({ timeZone: "Africa/Cairo", numbering, currency: code });
+        const v = read();
+        const f = createFormatter({
+          timeZone: "Africa/Cairo",
+          numbering: v.numbering,
+          currency: v.currency,
+          country: "EG",
+        });
 
-        $("amountOut").innerHTML = [
-          cell("number()", f.number(amount)),
-          cell("compact()", f.compact(amount)),
-          cell("percent()", f.percent(amount / 10000)),
-          cell("currency()", f.currency(amount, code)),
-          cell("currencyWords()", f.currencyWords(amount, code)),
-          cell("numberToArabicWords()", numberToArabicWords(amount)),
-          cell("currencyToWords()", currencyToWords(amount, code) ?? "—"),
-          cell("ordinal()", f.ordinal(amount)),
-          cell("bytes()", f.bytes(amount)),
-        ].join("");
+        const root = $("results");
+        root.textContent = "";
 
-        const day = $("day").value || "2026-12-17";
-        const instant = $("instant").value || "2026-12-17T22:30:00Z";
-        $("dateOut").innerHTML = [
-          cell("date()", f.date(day)),
-          cell("date(style: long)", f.date(day, "long")),
-          cell("dayMonth()", f.dayMonth(day)),
-          cell("weekday()", f.weekday(day)),
-          cell("dateTime()", f.dateTime(instant)),
-          cell("relative() الآن", f.relative(instant)),
-          cell("hijri()", f.hijri(instant)),
-          cell("hijri(style: short)", f.hijri(instant, "short")),
-          cell("today()", f.today()),
-        ].join("");
+        for (const group of groups(f, v)) {
+          const heading = document.createElement("h3");
+          heading.className = "group";
+          heading.textContent = group.title;
+          root.append(heading);
 
-        const count = Math.trunc(Number($("count").value || 0));
-        const days = { one: "يوم", two: "يومان", few: "أيام", many: "يوماً", other: "يوم" };
-        $("countOut").innerHTML = [
-          cell("arabicPluralCategory()", arabicPluralCategory(count)),
-          cell("arabicPlural()", arabicPlural(count, days)),
-          cell("durationWords()", f.durationWords(count)),
-          cell("list()", f.list(["أحمد", "مريم", "علي"])),
-          cell("address()", f.address("معتز")),
-        ].join("");
+          const grid = document.createElement("div");
+          grid.className = "cards";
 
-        const text = $("text").value ?? "";
-        const withDigits = text + " 12 GB";
-        $("textOut").innerHTML = [
-          cell("normalizeArabic()", normalizeArabic(text)),
-          cell("normalizeArabic(taMarbuta)", normalizeArabic(text, { taMarbuta: true })),
-          cell("compareArabic(.., \"احمد\")", String(compareArabic(text, "احمد"))),
-          cell("sortArabic()", sortArabic([...new Set([...sample, text])]).join(" · ")),
-          cell("hasBidiConflict()", String(hasBidiConflict(withDigits))),
-          cell(
-            "bidiIsolate()",
-            bidiIsolate("12 GB").replace(/\u2068/g, "‹FSI›").replace(/\u2069/g, "‹PDI›"),
-          ),
-        ].join("");
+          for (const card of group.cards) {
+            const element = document.createElement("article");
+            element.className = "card";
+
+            const fn = document.createElement("span");
+            fn.className = "fn";
+            fn.textContent = card.fn;
+
+            const out = document.createElement("p");
+            out.className = "out";
+            out.textContent = String(card.out ?? "—");
+
+            const codeRow = document.createElement("div");
+            codeRow.className = "code";
+            const code = document.createElement("code");
+            code.textContent = card.code;
+            const button = document.createElement("button");
+            button.className = "copy";
+            button.type = "button";
+            button.textContent = "نسخ";
+            button.addEventListener("click", () => copy(card.code, button));
+
+            codeRow.append(code, button);
+            element.append(fn, out, codeRow);
+            grid.append(element);
+          }
+          root.append(grid);
+        }
       }
 
-      for (const id of ["amount", "currency", "numbering", "day", "instant", "count", "text"]) {
+      for (const id of ["amount", "currency", "numbering", "day", "instant", "count", "text", "phone"]) {
         $(id).addEventListener("input", render);
         $(id).addEventListener("change", render);
       }
