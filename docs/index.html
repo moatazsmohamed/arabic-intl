@@ -186,7 +186,7 @@
 
       const $ = (id) => document.getElementById(id);
       const cell = (label, value) =>
-        `<tr><th>${label}</th><td><span class="out">${escapeHtml(String(value))}</span></td></tr>`;
+        `<tr><th><bdi dir="ltr">${label}</bdi></th><td><span class="out">${escapeHtml(String(value))}</span></td></tr>`;
 
       function escapeHtml(value) {
         return value
@@ -206,7 +206,7 @@
         $("amountOut").innerHTML = [
           cell("number()", f.number(amount)),
           cell("compact()", f.compact(amount)),
-          cell("percent()", f.percent(amount / 100)),
+          cell("percent()", f.percent(amount / 10000)),
           cell("currency()", f.currency(amount, code)),
           cell("currencyWords()", f.currencyWords(amount, code)),
           cell("numberToArabicWords()", numberToArabicWords(amount)),
