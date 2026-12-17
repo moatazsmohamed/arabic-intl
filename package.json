@@ -64,7 +64,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test test/*.test.ts",
     "pack:check": "npm pack --dry-run",
-    "prepublishOnly": "npm run build && npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "bench": "npm run build && node bench/bench.mjs"
   },
   "publishConfig": {
     "access": "public"

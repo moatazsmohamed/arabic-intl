@@ -28,6 +28,7 @@ export {
   type ListStyle,
   type ListType,
   type NumberingSystem,
+  type Separators,
   type WeekdayStyle,
 } from "./format.js";
 
@@ -86,3 +87,21 @@ export {
   type Gender,
   type GenderedForms,
 } from "./gender.js";
+
+export {
+  formatPhone,
+  isMobile,
+  normalizePhone,
+  PHONE_PLANS,
+  type PhoneOptions,
+  type PhonePlan,
+  type PhoneStyle,
+} from "./phone.js";
+
+export {
+  GREGORIAN_MONTHS,
+  HIJRI_MONTHS,
+  monthName,
+  monthNames,
+  type CalendarName,
+} from "./months.js";

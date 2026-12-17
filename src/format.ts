@@ -10,6 +10,10 @@
  * - **Timezones.** Server timestamps are instants and are rendered in the formatter's
  *   timezone. Plain `YYYY-MM-DD` values are calendar days and are rendered in UTC, so
  *   they never slip a day (see `dates.ts`).
+ *
+ * The formatters themselves are cached by a cheap string key rather than by
+ * `JSON.stringify` of an options object: these methods run in render loops, and an
+ * allocation per call shows up in a profile.
  */
 
 import {
@@ -25,12 +29,16 @@ import {
 } from "./dates.js";
 import { addressGreeting, type Gender } from "./gender.js";
 import { hijriDate, type HijriStyle } from "./hijri.js";
+import { monthName as monthNameOf, type CalendarName } from "./months.js";
+import { formatPhone, type PhoneOptions } from "./phone.js";
 import { arabicPlural } from "./plural.js";
 import { currencyToWords } from "./words.js";
 
 export type NumberingSystem = "latn" | "arab";
 export type DateStyleName = "short" | "medium" | "long";
 export type WeekdayStyle = "long" | "short" | "narrow";
+export type ListType = "conjunction" | "disjunction";
+export type ListStyle = "long" | "short" | "narrow";
 
 export interface FormatterOptions {
   /** BCP 47 locale. Defaults to `ar-EG`. */
@@ -47,6 +55,8 @@ export interface FormatterOptions {
   weekend?: readonly Weekday[];
   /** Who the copy is talking to. Defaults to `neutral`. */
   gender?: Gender;
+  /** Country whose phone plan `phone()` uses. Defaults to `EG`. */
+  country?: string;
 }
 
 export interface DurationLabels {
@@ -54,13 +64,18 @@ export interface DurationLabels {
   minute: string;
 }
 
-export type ListType = "conjunction" | "disjunction";
-export type ListStyle = "long" | "short" | "narrow";
+export interface Separators {
+  /** The thousands separator: "," or "٬". */
+  group: string;
+  /** The decimal separator: "." or "٫". */
+  decimal: string;
+}
 
 export interface Formatter {
   readonly locale: string;
   readonly intlLocale: string;
   readonly timeZone: string;
+  readonly country: string;
   /** `1234.5` → `"1,234.5"`. Fixed digits when `fractionDigits` is passed. */
   number(value: number, fractionDigits?: number): string;
   /** `12500` → `"12.5 ألف"`. */
@@ -83,6 +98,8 @@ export interface Formatter {
   dayMonth(iso: string): string;
   /** `"2026-12-06"` → `"ديسمبر 2026"`. */
   monthLabel(iso: string): string;
+  /** The name of month 1-12: `monthName(12)` → `"ديسمبر"`. */
+  monthName(month: number, calendar?: CalendarName): string;
   /** `"2026-12-06"` → `"الأحد"`. */
   weekday(iso: string, style?: WeekdayStyle): string;
   /** An instant in the formatter's timezone: `"6 ديسمبر، 2:05 م"`. */
@@ -109,9 +126,19 @@ export interface Formatter {
   /** `["أحمد", "مريم", "علي"]` → `"أحمد ومريم وعلي"`. */
   list(items: readonly string[], options?: { type?: ListType; style?: ListStyle }): string;
   /** `1500` → `"ألف وخمسمائة جنيه مصري"`: the tafqit line under a total. */
-  currencyWords(amount: number, code?: string): string;
-  /** The Hijri (Umm al-Qura) date of an instant: `"6 رجب 1448 هـ"`. */
+  currencyWords(amount: number, code?: string, options?: { fractions?: boolean }): string;
+  /** The Hijri (Umm al-Qura) date of an instant: `"8 رجب 1448 هـ"`. */
   hijri(value: Date | string | number, style?: HijriStyle): string;
+  /** A numeric range: `1000`, `5000` → `"1,000–5,000"`. */
+  range(from: number, to: number, fractionDigits?: number): string;
+  /** A calendar-day range: `"من 3 إلى 5 ديسمبر 2026"`, eliding what both share. */
+  dateRange(fromIso: string, toIso: string): string;
+  /** `page(3, 12)` → `"صفحة 3 من 12"`. */
+  page(current: number, total: number): string;
+  /** The locale's separators, for a text field or a table: `{ group: ",", decimal: "." }`. */
+  separators(): Separators;
+  /** A phone number written the way its country writes it: `"0101 234 5678"`. */
+  phone(value: string, options?: Omit<PhoneOptions, "country">): string;
   /** Today's calendar day in the formatter's timezone. */
   today(now?: Date): string;
   /** First day of the week containing `iso`, using the configured week start. */
@@ -187,6 +214,19 @@ const ORDINAL_HUNDREDS = [
   "التسعمائة",
 ] as const;
 
+const HOUR_FORMS = { one: "ساعة واحدة", two: "ساعتان", few: "ساعات", many: "ساعة", other: "ساعة" };
+const MINUTE_FORMS = { one: "دقيقة واحدة", two: "دقيقتان", few: "دقائق", many: "دقيقة", other: "دقيقة" };
+
+const RELATIVE_UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 31_536_000_000],
+  ["month", 2_592_000_000],
+  ["week", 604_800_000],
+  ["day", 86_400_000],
+  ["hour", 3_600_000],
+  ["minute", 60_000],
+  ["second", 1_000],
+];
+
 /** 1-99 as an ordinal word. */
 function ordinalBelowHundred(value: number): string {
   if (value < 10) return ORDINAL_UNITS[value] ?? "";
@@ -215,6 +255,13 @@ function withNumbering(locale: string, numbering: NumberingSystem): string {
   return `${locale}-u-nu-${numbering}`;
 }
 
+function countedPart(count: number, forms: { one: string; two: string; few: string; many: string; other: string }, format: (value: number) => string): string {
+  if (count === 0) return "";
+  if (count === 1) return forms.one;
+  if (count === 2) return forms.two;
+  return `${format(count)} ${arabicPlural(count, forms)}`;
+}
+
 export function createFormatter(options: FormatterOptions = {}): Formatter {
   const locale = options.locale ?? "ar-EG";
   const numbering = options.numbering ?? "latn";
@@ -224,14 +271,16 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
   const weekStartsOn = options.weekStartsOn ?? 6;
   const weekend = options.weekend ?? [5, 6];
   const gender = options.gender ?? "neutral";
-  const listFormats = new Map<string, Intl.ListFormat>();
+  const country = options.country ?? "EG";
 
   const numberFormats = new Map<string, Intl.NumberFormat>();
   const dateFormats = new Map<string, Intl.DateTimeFormat>();
+  const listFormats = new Map<string, Intl.ListFormat>();
   let relativeFormat: Intl.RelativeTimeFormat | undefined;
+  let plainNumber: Intl.NumberFormat | undefined;
+  let separatorsCache: Separators | undefined;
 
-  const numberFormat = (opts: Intl.NumberFormatOptions): Intl.NumberFormat => {
-    const key = JSON.stringify(opts);
+  const cachedNumber = (key: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat => {
     let format = numberFormats.get(key);
     if (!format) {
       format = new Intl.NumberFormat(intlLocale, opts);
@@ -240,8 +289,7 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
     return format;
   };
 
-  const dateFormat = (opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
-    const key = JSON.stringify(opts);
+  const cachedDate = (key: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
     let format = dateFormats.get(key);
     if (!format) {
       format = new Intl.DateTimeFormat(intlLocale, opts);
@@ -257,37 +305,41 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
 
   const number = (value: number, fractionDigits?: number): string => {
     if (!Number.isFinite(value)) return EMPTY;
-    const opts: Intl.NumberFormatOptions =
-      fractionDigits === undefined
-        ? { maximumFractionDigits: 3 }
-        : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits };
-    return numberFormat(opts).format(value);
+    if (fractionDigits === undefined) {
+      plainNumber ??= new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 3 });
+      return plainNumber.format(value);
+    }
+    return cachedNumber(`fixed:${fractionDigits}`, {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    }).format(value);
   };
 
   const percent = (ratio: number, fractionDigits = 1): string => {
     if (!Number.isFinite(ratio)) return EMPTY;
     // Maximum only: "12%" rather than "12.0%", but "42.5%" when the extra digit means something.
-    return numberFormat({
+    return cachedNumber(`percent:${fractionDigits}`, {
       style: "percent",
       maximumFractionDigits: fractionDigits,
     }).format(ratio);
   };
 
-  const plainDate = (iso: string, opts: Intl.DateTimeFormatOptions): string => {
+  const plainDate = (iso: string, key: string, opts: Intl.DateTimeFormatOptions): string => {
     if (!isISODate(iso)) return EMPTY;
-    return dateFormat({ timeZone: "UTC", ...opts }).format(parseISODate(iso));
+    return cachedDate(`utc:${key}`, { timeZone: "UTC", ...opts }).format(parseISODate(iso));
   };
 
   return {
     locale,
     intlLocale,
     timeZone,
+    country,
 
     number,
 
     compact(value, fractionDigits = 1) {
       if (!Number.isFinite(value)) return EMPTY;
-      return numberFormat({
+      return cachedNumber(`compact:${fractionDigits}`, {
         notation: "compact",
         maximumFractionDigits: fractionDigits,
       }).format(value);
@@ -306,7 +358,7 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
     currency(amount, code = currency, fractionDigits = 2) {
       if (!Number.isFinite(amount)) return EMPTY;
       try {
-        return numberFormat({
+        return cachedNumber(`currency:${code}:${fractionDigits}`, {
           style: "currency",
           currency: code,
           minimumFractionDigits: fractionDigits,
@@ -324,30 +376,40 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
         Math.min(BYTE_UNITS.length - 1, Math.floor(Math.log(value) / Math.log(1024))),
       );
       const scaled = value / 1024 ** at;
-      const text = numberFormat({ maximumFractionDigits: at === 0 ? 0 : fractionDigits }).format(scaled);
+      const text = cachedNumber(`bytes:${at === 0 ? 0 : fractionDigits}`, {
+        maximumFractionDigits: at === 0 ? 0 : fractionDigits,
+      }).format(scaled);
       return `${text} ${BYTE_UNITS[at]}`;
     },
 
     date(iso, style = "medium") {
-      return plainDate(iso, DATE_STYLES[style]);
+      return plainDate(iso, style, DATE_STYLES[style]);
     },
 
     dayMonth(iso) {
-      return plainDate(iso, { day: "numeric", month: "short" });
+      return plainDate(iso, "dayMonth", { day: "numeric", month: "short" });
     },
 
     monthLabel(iso) {
-      return plainDate(iso, { month: "long", year: "numeric" });
+      return plainDate(iso, "monthLabel", { month: "long", year: "numeric" });
+    },
+
+    monthName(month, calendar = "gregorian") {
+      if (calendar === "hijri") return monthNameOf(month, { calendar }) ?? EMPTY;
+      if (!Number.isInteger(month) || month < 1 || month > 12) return EMPTY;
+      return cachedDate("monthName", { timeZone: "UTC", month: "long" }).format(
+        new Date(Date.UTC(2026, month - 1, 15)),
+      );
     },
 
     weekday(iso, style = "short") {
-      return plainDate(iso, { weekday: style });
+      return plainDate(iso, `weekday:${style}`, { weekday: style });
     },
 
     dateTime(value) {
       const instant = toInstant(value);
       if (!Number.isFinite(instant)) return EMPTY;
-      return dateFormat({
+      return cachedDate("dateTime", {
         timeZone,
         day: "numeric",
         month: "short",
@@ -359,7 +421,7 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
     time(value) {
       const instant = toInstant(value);
       if (!Number.isFinite(instant)) return EMPTY;
-      return dateFormat({ timeZone, hour: "2-digit", minute: "2-digit" }).format(new Date(instant));
+      return cachedDate("time", { timeZone, hour: "2-digit", minute: "2-digit" }).format(new Date(instant));
     },
 
     relative(value, now = Date.now()) {
@@ -367,17 +429,8 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
       const reference = toInstant(now);
       if (!Number.isFinite(instant) || !Number.isFinite(reference)) return EMPTY;
       const diff = instant - reference;
-      const units: readonly [Intl.RelativeTimeFormatUnit, number][] = [
-        ["year", 31_536_000_000],
-        ["month", 2_592_000_000],
-        ["week", 604_800_000],
-        ["day", 86_400_000],
-        ["hour", 3_600_000],
-        ["minute", 60_000],
-        ["second", 1_000],
-      ];
       const format = relativeTimeFormat();
-      for (const [unit, ms] of units) {
+      for (const [unit, ms] of RELATIVE_UNITS) {
         if (Math.abs(diff) >= ms || unit === "second") {
           return format.format(Math.round(diff / ms), unit);
         }
@@ -433,28 +486,9 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
       const total = Math.max(0, Math.round(minutes ?? 0));
       const hours = Math.floor(total / 60);
       const rest = total % 60;
-      const part = (count: number, forms: { one: string; two: string; few: string; many: string; other: string }): string => {
-        if (count === 0) return "";
-        if (count === 1) return forms.one;
-        if (count === 2) return forms.two;
-        const noun = arabicPlural(count, forms);
-        return `${number(count)} ${noun}`;
-      };
-      const hourText = part(hours, {
-        one: "ساعة واحدة",
-        two: "ساعتان",
-        few: "ساعات",
-        many: "ساعة",
-        other: "ساعة",
-      });
-      const minuteText = part(rest, {
-        one: "دقيقة واحدة",
-        two: "دقيقتان",
-        few: "دقائق",
-        many: "دقيقة",
-        other: "دقيقة",
-      });
-      if (!hourText && !minuteText) return part(0, { one: "", two: "", few: "", many: "", other: "" }) || `${number(0)} دقيقة`;
+      const hourText = countedPart(hours, HOUR_FORMS, number);
+      const minuteText = countedPart(rest, MINUTE_FORMS, number);
+      if (!hourText && !minuteText) return `${number(0)} دقيقة`;
       return [hourText, minuteText].filter(Boolean).join(" و");
     },
 
@@ -469,12 +503,69 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
       return format.format([...items]);
     },
 
-    currencyWords(amount, code = currency) {
-      return currencyToWords(amount, code) ?? `${number(amount, 2)} ${code}`;
+    currencyWords(amount, code = currency, wordOptions = {}) {
+      return currencyToWords(amount, code, wordOptions) ?? `${number(amount, 2)} ${code}`;
     },
 
     hijri(value, style = "long") {
       return hijriDate(value, { timeZone, style, numbering });
+    },
+
+    range(from, to, fractionDigits) {
+      if (!Number.isFinite(from) || !Number.isFinite(to)) return EMPTY;
+      const format =
+        fractionDigits === undefined
+          ? (plainNumber ??= new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 3 }))
+          : cachedNumber(`fixed:${fractionDigits}`, {
+              minimumFractionDigits: fractionDigits,
+              maximumFractionDigits: fractionDigits,
+            });
+      const withRange = format as Intl.NumberFormat & {
+        formatRange?: (start: number, end: number) => string;
+      };
+      if (typeof withRange.formatRange === "function") return withRange.formatRange(from, to);
+      return `${format.format(from)}–${format.format(to)}`;
+    },
+
+    dateRange(fromIso, toIso) {
+      if (!isISODate(fromIso) || !isISODate(toIso)) return EMPTY;
+      const from = parseISODate(fromIso);
+      const to = parseISODate(toIso);
+      const sameYear = from.getUTCFullYear() === to.getUTCFullYear();
+      const sameMonth = sameYear && from.getUTCMonth() === to.getUTCMonth();
+
+      if (sameMonth) {
+        const day = cachedDate("rangeDay", { timeZone: "UTC", day: "numeric" });
+        const monthYear = cachedDate("rangeMonthYear", { timeZone: "UTC", month: "long", year: "numeric" });
+        return `من ${day.format(from)} إلى ${day.format(to)} ${monthYear.format(to)}`;
+      }
+      if (sameYear) {
+        const dayMonth = cachedDate("rangeDayMonth", { timeZone: "UTC", day: "numeric", month: "long" });
+        const year = cachedDate("rangeYear", { timeZone: "UTC", year: "numeric" });
+        return `من ${dayMonth.format(from)} إلى ${dayMonth.format(to)} ${year.format(to)}`;
+      }
+      const full = cachedDate("rangeFull", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+      return `من ${full.format(from)} إلى ${full.format(to)}`;
+    },
+
+    page(current, total) {
+      if (!Number.isFinite(current) || !Number.isFinite(total)) return EMPTY;
+      return `صفحة ${number(current)} من ${number(total)}`;
+    },
+
+    separators() {
+      if (!separatorsCache) {
+        const parts = new Intl.NumberFormat(intlLocale).formatToParts(1_234_567.89);
+        separatorsCache = {
+          group: parts.find((part) => part.type === "group")?.value ?? ",",
+          decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
+        };
+      }
+      return separatorsCache;
+    },
+
+    phone(value, phoneOptions = {}) {
+      return formatPhone(value, { ...phoneOptions, country });
     },
 
     today(now = new Date()) {
