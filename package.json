@@ -1,7 +1,7 @@
 {
   "name": "arabic-intl",
-  "version": "0.1.1",
-  "description": "Arabic-first formatting and timezone-safe date utilities built on Intl. Zero dependencies, fully typed.",
+  "version": "0.2.0",
+  "description": "Arabic-first formatting, dates, numbers in words, Hijri and sorting built on Intl. Zero dependencies, fully typed.",
   "keywords": [
     "arabic",
     "rtl",
@@ -13,7 +13,13 @@
     "number-format",
     "currency",
     "relative-time",
-    "plural"
+    "plural",
+    "hijri",
+    "number-to-words",
+    "tafqit",
+    "collation",
+    "bidi",
+    "arabic-numbers"
   ],
   "license": "MIT",
   "author": "Moataz Mohamed <mtzm2225@gmail.com> (https://github.com/moatazsmohamed)",

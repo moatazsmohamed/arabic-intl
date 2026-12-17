@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>arabic-intl — جرّب الدوال</title>
+    <meta name="description" content="جرّب دوال arabic-intl مباشرة في المتصفح: تنسيق الأرقام والعملات، التواريخ الهجرية، الأرقام بالحروف، والترتيب العربي." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ع</text></svg>" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfaf8;
+        --panel: #ffffff;
+        --ink: #1c1a17;
+        --muted: #6b645c;
+        --line: #e6e1d9;
+        --accent: #0f766e;
+        --code: #f4f1ec;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14130f;
+          --panel: #1c1a16;
+          --ink: #f3efe8;
+          --muted: #a49b8f;
+          --line: #2e2a24;
+          --accent: #2dd4bf;
+          --code: #221f1a;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.7 "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", system-ui, sans-serif;
+      }
+      main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+      header h1 { font-size: 2rem; margin: 0 0 8px; }
+      header p { color: var(--muted); margin: 0 0 8px; }
+      header a { color: var(--accent); }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px;
+        margin-top: 22px;
+      }
+      h2 { font-size: 1.15rem; margin: 0 0 4px; }
+      .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+      label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+      input[type="text"], input[type="number"], input[type="date"], select {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+      }
+      .row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+      th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+      td code, .out {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        background: var(--code);
+        border-radius: 6px;
+        padding: 2px 6px;
+        direction: ltr;
+        display: inline-block;
+        unicode-bidi: isolate;
+      }
+      .out { padding: 4px 8px; }
+      .marker { color: var(--muted); font-size: 0.8rem; }
+      footer { color: var(--muted); font-size: 0.85rem; margin-top: 30px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>arabic-intl</h1>
+        <p>تنسيق وتواريخ وأرقام بالحروف وتقويم هجري وترتيب عربي — مبنية على <code>Intl</code> وحدها، بدون أي اعتماديات.</p>
+        <p>
+          <a href="https://www.npmjs.com/package/arabic-intl">الحزمة على npm</a> ·
+          <a href="https://github.com/moatazsmohamed/arabic-intl">الكود على GitHub</a> ·
+          <code>npm install arabic-intl</code>
+        </p>
+      </header>
+
+      <section>
+        <h2>الأرقام والعملة</h2>
+        <p class="hint">اكتب أي مبلغ وشوف كل دوال التنسيق عليه.</p>
+        <div class="row">
+          <div>
+            <label for="amount">المبلغ</label>
+            <input id="amount" type="number" value="1500" step="any" />
+          </div>
+          <div>
+            <label for="currency">العملة</label>
+            <select id="currency">
+              <option value="EGP">EGP — جنيه مصري</option>
+              <option value="USD">USD — دولار</option>
+              <option value="SAR">SAR — ريال سعودي</option>
+              <option value="AED">AED — درهم</option>
+              <option value="KWD">KWD — دينار كويتي</option>
+            </select>
+          </div>
+          <div>
+            <label for="numbering">الأرقام</label>
+            <select id="numbering">
+              <option value="latn">لاتينية 0123</option>
+              <option value="arab">هندية ٠١٢٣</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <tbody id="amountOut"></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>التواريخ</h2>
+        <p class="hint">التاريخ المجرد يوم في التقويم، والـtimestamp لحظة تُعرض في منطقة القاهرة.</p>
+        <div class="row">
+          <div>
+            <label for="day">تاريخ</label>
+            <input id="day" type="date" value="2026-12-17" />
+          </div>
+          <div>
+            <label for="instant">لحظة (UTC)</label>
+            <input id="instant" type="text" value="2026-12-17T22:30:00Z" />
+          </div>
+        </div>
+        <table>
+          <tbody id="dateOut"></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>الجمع والأرقام بالحروف</h2>
+        <div class="row">
+          <div>
+            <label for="count">العدد</label>
+            <input id="count" type="number" value="3" step="1" />
+          </div>
+        </div>
+        <table>
+          <tbody id="countOut"></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>النصوص والترتيب</h2>
+        <p class="hint">جرّب كلمة فيها تشكيل أو همزات، وشوف الترتيب والتنظيف.</p>
+        <div class="row">
+          <div>
+            <label for="text">كلمة أو جملة</label>
+            <input id="text" type="text" value="مُحَمَّد" />
+          </div>
+        </div>
+        <table>
+          <tbody id="textOut"></tbody>
+        </table>
+      </section>
+
+      <footer>
+        الحزمة منشورة مع provenance موقّع من GitHub Actions. هذه الصفحة تحمّل النسخة المنشورة
+        نفسها من esm.sh.
+      </footer>
+    </main>
+
+    <script type="module">
+      import {
+        createFormatter,
+        numberToArabicWords,
+        currencyToWords,
+        normalizeArabic,
+        sortArabic,
+        compareArabic,
+        bidiIsolate,
+        hasBidiConflict,
+        arabicPlural,
+        arabicPluralCategory,
+      } from "https://esm.sh/arabic-intl@0.2.0";
+
+      const $ = (id) => document.getElementById(id);
+      const cell = (label, value) =>
+        `<tr><th>${label}</th><td><span class="out">${escapeHtml(String(value))}</span></td></tr>`;
+
+      function escapeHtml(value) {
+        return value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      const sample = ["زيد", "أحمد", "باسم", "مُحَمَّد", "مصطفى"];
+
+      function render() {
+        const numbering = $("numbering").value;
+        const code = $("currency").value;
+        const amount = Number($("amount").value || 0);
+        const f = createFormatter({ timeZone: "Africa/Cairo", numbering, currency: code });
+
+        $("amountOut").innerHTML = [
+          cell("number()", f.number(amount)),
+          cell("compact()", f.compact(amount)),
+          cell("percent()", f.percent(amount / 100)),
+          cell("currency()", f.currency(amount, code)),
+          cell("currencyWords()", f.currencyWords(amount, code)),
+          cell("numberToArabicWords()", numberToArabicWords(amount)),
+          cell("currencyToWords()", currencyToWords(amount, code) ?? "—"),
+          cell("ordinal()", f.ordinal(amount)),
+          cell("bytes()", f.bytes(amount)),
+        ].join("");
+
+        const day = $("day").value || "2026-12-17";
+        const instant = $("instant").value || "2026-12-17T22:30:00Z";
+        $("dateOut").innerHTML = [
+          cell("date()", f.date(day)),
+          cell("date(style: long)", f.date(day, "long")),
+          cell("dayMonth()", f.dayMonth(day)),
+          cell("weekday()", f.weekday(day)),
+          cell("dateTime()", f.dateTime(instant)),
+          cell("relative()", f.relative(instant, "2026-12-17T00:00:00Z")),
+          cell("hijri()", f.hijri(instant)),
+          cell("hijri(style: short)", f.hijri(instant, "short")),
+          cell("today()", f.today()),
+        ].join("");
+
+        const count = Math.trunc(Number($("count").value || 0));
+        const days = { one: "يوم", two: "يومان", few: "أيام", many: "يوماً", other: "يوم" };
+        $("countOut").innerHTML = [
+          cell("arabicPluralCategory()", arabicPluralCategory(count)),
+          cell("arabicPlural()", arabicPlural(count, days)),
+          cell("durationWords()", f.durationWords(count)),
+          cell("list()", f.list(["أحمد", "مريم", "علي"])),
+          cell("address()", f.address("معتز")),
+        ].join("");
+
+        const text = $("text").value ?? "";
+        const withDigits = text + " 12 GB";
+        $("textOut").innerHTML = [
+          cell("normalizeArabic()", normalizeArabic(text)),
+          cell("normalizeArabic(taMarbuta)", normalizeArabic(text, { taMarbuta: true })),
+          cell("compareArabic(.., \"احمد\")", String(compareArabic(text, "احمد"))),
+          cell("sortArabic()", sortArabic([...sample, text]).join(" · ")),
+          cell("hasBidiConflict()", String(hasBidiConflict(withDigits))),
+          cell(
+            "bidiIsolate()",
+            bidiIsolate("12 GB").replace(/\u2068/g, "‹FSI›").replace(/\u2069/g, "‹PDI›"),
+          ),
+        ].join("");
+      }
+
+      for (const id of ["amount", "currency", "numbering", "day", "instant", "count", "text"]) {
+        $(id).addEventListener("input", render);
+        $(id).addEventListener("change", render);
+      }
+      render();
+    </script>
+  </body>
+</html>

@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- Numbers in words (تفقيط): `numberToArabicWords()` and `currencyToWords()`, with the
+  currency noun agreeing with the amount for EGP, USD, EUR, SAR, AED, KWD, QAR and JOD.
+- Hijri dates: `hijriParts()` and `hijriDate()` for Umm al-Qura, plus `f.hijri()` in the
+  formatter's timezone and digit set.
+- Arabic search and sorting: `normalizeArabic()`, `compareArabic()`, `sortArabic()` and
+  `arabicCollator()`. Tashkeel and the alef variants fold, and numbers inside strings sort
+  numerically.
+- Bidi helpers: `bidiIsolate()`, `stripBidiMarks()` and `hasBidiConflict()`.
+- New formatter methods: `ordinal()`, `durationWords()`, `list()`, `currencyWords()` and
+  `address()`.
+- Gender in address: the `gender` formatter option, plus `gendered()`,
+  `addressGreeting()`, `addressSuffix()` and `youPronoun()`.
+- A bilingual README (English and Arabic) and a browser demo at
+  https://moatazsmohamed.github.io/arabic-intl/ that runs the published package.
+
+### Changed
+
+- The test suite covers every new function: 63 tests, up from 28.
+
 ## [0.1.1] - 2026-12-12
 
 ### Changed

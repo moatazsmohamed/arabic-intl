@@ -23,6 +23,10 @@ import {
   timeInTz,
   type Weekday,
 } from "./dates.js";
+import { addressGreeting, type Gender } from "./gender.js";
+import { hijriDate, type HijriStyle } from "./hijri.js";
+import { arabicPlural } from "./plural.js";
+import { currencyToWords } from "./words.js";
 
 export type NumberingSystem = "latn" | "arab";
 export type DateStyleName = "short" | "medium" | "long";
@@ -41,12 +45,17 @@ export interface FormatterOptions {
   weekStartsOn?: Weekday;
   /** Weekend days. Defaults to Friday and Saturday. */
   weekend?: readonly Weekday[];
+  /** Who the copy is talking to. Defaults to `neutral`. */
+  gender?: Gender;
 }
 
 export interface DurationLabels {
   hour: string;
   minute: string;
 }
+
+export type ListType = "conjunction" | "disjunction";
+export type ListStyle = "long" | "short" | "narrow";
 
 export interface Formatter {
   readonly locale: string;
@@ -88,6 +97,21 @@ export interface Formatter {
   clock(ms: number): string;
   /** Time-of-day greeting: صباح الخير / نهارك سعيد / مساء الخير. */
   greeting(now?: Date): string;
+  /**
+   * A greeting addressed to a person, in the formatter's gender:
+   * `address("مريم")` gives "أهلاً بكِ يا مريم" when `gender: "female"`.
+   */
+  address(name?: string | null): string;
+  /** `3` → `"الثالث"`, `21` → `"الحادي والعشرون"`. Integers 1-999. */
+  ordinal(value: number): string;
+  /** `200` → `"3 ساعات و20 دقيقة"`, with the right Arabic plural for each part. */
+  durationWords(minutes: number | null | undefined): string;
+  /** `["أحمد", "مريم", "علي"]` → `"أحمد ومريم وعلي"`. */
+  list(items: readonly string[], options?: { type?: ListType; style?: ListStyle }): string;
+  /** `1500` → `"ألف وخمسمائة جنيه مصري"`: the tafqit line under a total. */
+  currencyWords(amount: number, code?: string): string;
+  /** The Hijri (Umm al-Qura) date of an instant: `"6 رجب 1448 هـ"`. */
+  hijri(value: Date | string | number, style?: HijriStyle): string;
   /** Today's calendar day in the formatter's timezone. */
   today(now?: Date): string;
   /** First day of the week containing `iso`, using the configured week start. */
@@ -100,6 +124,78 @@ const EMPTY = "—";
 const MINUS = "\u2212";
 const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB", "PB"] as const;
 const DEFAULT_DURATION: DurationLabels = { hour: "س", minute: "د" };
+
+const ORDINAL_UNITS = [
+  "",
+  "الأول",
+  "الثاني",
+  "الثالث",
+  "الرابع",
+  "الخامس",
+  "السادس",
+  "السابع",
+  "الثامن",
+  "التاسع",
+  "العاشر",
+] as const;
+const ORDINAL_COMPOUND_UNITS = [
+  "",
+  "الحادي",
+  "الثاني",
+  "الثالث",
+  "الرابع",
+  "الخامس",
+  "السادس",
+  "السابع",
+  "الثامن",
+  "التاسع",
+] as const;
+const ORDINAL_TEENS = [
+  "العاشر",
+  "الحادي عشر",
+  "الثاني عشر",
+  "الثالث عشر",
+  "الرابع عشر",
+  "الخامس عشر",
+  "السادس عشر",
+  "السابع عشر",
+  "الثامن عشر",
+  "التاسع عشر",
+] as const;
+const ORDINAL_TENS = [
+  "",
+  "العاشر",
+  "العشرون",
+  "الثلاثون",
+  "الأربعون",
+  "الخمسون",
+  "الستون",
+  "السبعون",
+  "الثمانون",
+  "التسعون",
+] as const;
+const ORDINAL_HUNDREDS = [
+  "",
+  "المائة",
+  "المائتان",
+  "الثلاثمائة",
+  "الأربعمائة",
+  "الخمسمائة",
+  "الستمائة",
+  "السبعمائة",
+  "الثمانمائة",
+  "التسعمائة",
+] as const;
+
+/** 1-99 as an ordinal word. */
+function ordinalBelowHundred(value: number): string {
+  if (value < 10) return ORDINAL_UNITS[value] ?? "";
+  if (value === 10) return ORDINAL_TEENS[0];
+  if (value < 20) return ORDINAL_TEENS[value - 10] ?? "";
+  const unit = value % 10;
+  const ten = ORDINAL_TENS[Math.floor(value / 10)] ?? "";
+  return unit === 0 ? ten : `${ORDINAL_COMPOUND_UNITS[unit]} و${ten}`;
+}
 
 const DATE_STYLES: Record<DateStyleName, Intl.DateTimeFormatOptions> = {
   short: { day: "numeric", month: "short", year: "numeric" },
@@ -127,6 +223,8 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
   const currency = options.currency ?? "EGP";
   const weekStartsOn = options.weekStartsOn ?? 6;
   const weekend = options.weekend ?? [5, 6];
+  const gender = options.gender ?? "neutral";
+  const listFormats = new Map<string, Intl.ListFormat>();
 
   const numberFormats = new Map<string, Intl.NumberFormat>();
   const dateFormats = new Map<string, Intl.DateTimeFormat>();
@@ -309,6 +407,74 @@ export function createFormatter(options: FormatterOptions = {}): Formatter {
       if (hour < 12) return "صباح الخير";
       if (hour < 18) return "نهارك سعيد";
       return "مساء الخير";
+    },
+
+    address(name) {
+      return addressGreeting(name, gender);
+    },
+
+    ordinal(value) {
+      if (!Number.isFinite(value)) return EMPTY;
+      const n = Math.round(value);
+      if (n === 0) return number(0);
+      if (n < 0) return `سالب ${number(n)}`;
+      if (n > 999) return n === 1000 ? "الألف" : number(n);
+
+      const hundreds = Math.floor(n / 100);
+      const rest = n % 100;
+      if (hundreds === 0) return ordinalBelowHundred(rest);
+      const head = ORDINAL_HUNDREDS[hundreds] ?? "";
+      if (rest === 0) return head;
+      const tail = rest < 10 ? ORDINAL_COMPOUND_UNITS[rest] : ordinalBelowHundred(rest);
+      return `${head} و${tail}`;
+    },
+
+    durationWords(minutes) {
+      const total = Math.max(0, Math.round(minutes ?? 0));
+      const hours = Math.floor(total / 60);
+      const rest = total % 60;
+      const part = (count: number, forms: { one: string; two: string; few: string; many: string; other: string }): string => {
+        if (count === 0) return "";
+        if (count === 1) return forms.one;
+        if (count === 2) return forms.two;
+        const noun = arabicPlural(count, forms);
+        return `${number(count)} ${noun}`;
+      };
+      const hourText = part(hours, {
+        one: "ساعة واحدة",
+        two: "ساعتان",
+        few: "ساعات",
+        many: "ساعة",
+        other: "ساعة",
+      });
+      const minuteText = part(rest, {
+        one: "دقيقة واحدة",
+        two: "دقيقتان",
+        few: "دقائق",
+        many: "دقيقة",
+        other: "دقيقة",
+      });
+      if (!hourText && !minuteText) return part(0, { one: "", two: "", few: "", many: "", other: "" }) || `${number(0)} دقيقة`;
+      return [hourText, minuteText].filter(Boolean).join(" و");
+    },
+
+    list(items, listOptions = {}) {
+      const { type = "conjunction", style = "long" } = listOptions;
+      const key = `${type}:${style}`;
+      let format = listFormats.get(key);
+      if (!format) {
+        format = new Intl.ListFormat(intlLocale, { type, style });
+        listFormats.set(key, format);
+      }
+      return format.format([...items]);
+    },
+
+    currencyWords(amount, code = currency) {
+      return currencyToWords(amount, code) ?? `${number(amount, 2)} ${code}`;
+    },
+
+    hijri(value, style = "long") {
+      return hijriDate(value, { timeZone, style, numbering });
     },
 
     today(now = new Date()) {
