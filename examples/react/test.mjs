@@ -6,13 +6,14 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
-const out = await mkdtemp(join(tmpdir(), "arabic-intl-react-"));
+// Inside the example folder, so the bundle resolves ./node_modules like the app does.
+const out = join(process.cwd(), ".tmp-test");
+await mkdir(out, { recursive: true });
 const bundle = join(out, "InvoiceCard.mjs");
 
 await build({
@@ -55,7 +56,7 @@ test("the card renders the amount in figures and in words", () => {
 test("the card renders both calendars and the relative date", () => {
   assert.match(html, /17 ديسمبر 2026/);
   assert.match(html, /رجب 1448/);
-  assert.match(html, /بعد/);
+  assert.match(html, /خلال 5 أيام/);
 });
 
 test("the markup is valid and carries no placeholder text", () => {
