@@ -1,6 +1,6 @@
 {
   "name": "arabic-intl",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Arabic-first formatting, dates, numbers in words, Hijri and sorting built on Intl. Zero dependencies, fully typed.",
   "keywords": [
     "arabic",
@@ -50,13 +50,21 @@
         "default": "./dist/cjs/index.js"
       }
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./rtl-lint": {
+      "types": "./rtl-lint/src/index.d.ts",
+      "import": "./rtl-lint/src/index.mjs",
+      "default": "./rtl-lint/src/index.mjs"
+    }
   },
   "files": [
     "dist",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "rtl-lint/src",
+    "rtl-lint/bin",
+    "rtl-lint/README.md"
   ],
   "engines": {
     "node": ">=18"
@@ -68,7 +76,8 @@
     "test": "node --import tsx --test test/*.test.ts",
     "pack:check": "npm pack --dry-run",
     "prepublishOnly": "npm run build && npm test",
-    "bench": "npm run build && node bench/bench.mjs"
+    "bench": "npm run build && node bench/bench.mjs",
+    "test:rtl-lint": "node --test rtl-lint/test/*.test.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -77,5 +86,8 @@
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
+  },
+  "bin": {
+    "rtl-lint": "./rtl-lint/bin/rtl-lint.mjs"
   }
 }

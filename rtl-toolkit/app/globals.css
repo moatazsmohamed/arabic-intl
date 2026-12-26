@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@theme { --color-cream:#f7f0e1; --color-fire:#e63b2e; --color-cobalt:#1d4ed8; --color-ink:#16130e; }
+body { background:#f7f0e1; color:#16130e; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height:1.8; }
+.halftone { background-image: radial-gradient(#16130e22 1.2px, transparent 1.3px); background-size: 14px 14px; }
