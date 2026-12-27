@@ -356,6 +356,29 @@ about 100µs, so caching took it from 8k to 277k calls a second.
 
 See [quality and adoption](./ADOPTION.md) for reproducible checks, pilot rollouts and how to report real usage without adding tracking to the library.
 
+## RTL-lint (added in 0.4.0)
+
+Install the root package (`npm install arabic-intl@^0.4.0`, once published). The CLI runs on Node 18+ and reports physical CSS/Tailwind properties, Arabic typography and bidi mistakes:
+
+```bash
+npx rtl-lint --json src/
+```
+
+```js
+import { lintCode, fixCode, scoreIssues } from "arabic-intl/rtl-lint";
+const issues = lintCode('<div class="text-left">Hello</div>');
+```
+
+The linter subpath is ESM; the original formatter root remains ESM/CommonJS. See [rules and CLI](./rtl-lint/README.md). The [RTL Toolkit](./rtl-toolkit) consumes this public API; to build it before 0.4.0 is published, pack the local candidate first:
+
+```bash
+npm ci && npm run build
+npm pack
+cd rtl-toolkit
+npm install --no-save --package-lock=false ../arabic-intl-0.4.0.tgz
+npm run build
+```
+
 ## Requirements
 
 Node 18 or newer, or any browser with full ICU (`Intl` with Arabic data). Nothing else:

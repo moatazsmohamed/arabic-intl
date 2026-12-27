@@ -5,6 +5,8 @@ RTL is not `dir="rtl"`. This linter catches the mistakes that break Arabic inter
 
 ## الاستخدام / Usage
 
+Requires arabic-intl 0.4.0 or newer. Install the root package first (`npm install arabic-intl`). The programmatic linter subpath is ESM; the root formatter remains ESM/CommonJS.
+
 ```bash
 npx rtl-lint src/            # scan a folder
 npx rtl-lint --fix app.css   # auto-fix physical → logical properties

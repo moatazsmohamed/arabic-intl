@@ -67,7 +67,7 @@ export function fixCode(code) {
 
 export const SAMPLE_BAD = `<html lang="ar">
 <div class="card ml-4 pl-6 text-left" style="margin-left:16px; letter-spacing:2px">
-  اتصل بينا على 01035712862 في أي وقت
+  اتصل بينا على 00000000000 في أي وقت
   <span style="float:right">السعر 1500 جنيه</span>
   <input type="email" placeholder="you@example.com">
 </div>`;

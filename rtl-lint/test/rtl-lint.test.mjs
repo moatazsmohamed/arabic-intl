@@ -11,7 +11,7 @@ test("sample bad code triggers the core rules", () => {
 });
 
 test("clean logical CSS passes", () => {
-  assert.deepEqual(ids('<html lang="ar" dir="rtl"><div class="ms-4 ps-6 text-start" style="margin-inline-start:16px;letter-spacing:0">مرحبًا <bdi>01035712862</bdi></div>'), []);
+  assert.deepEqual(ids('<html lang="ar" dir="rtl"><div class="ms-4 ps-6 text-start" style="margin-inline-start:16px;letter-spacing:0">مرحبًا <bdi>00000000000</bdi></div>'), []);
 });
 
 test("autofix converts physical to logical", () => {

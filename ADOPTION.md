@@ -15,6 +15,8 @@ npm test
 npm run test:rtl-lint
 npm run build
 npm run test:package
+npm run test:compat   # installs exact npm 0.3.0 as the public compatibility baseline
+npm run test:release  # validate package/lockfile version and nonempty changelog
 ```
 
 The candidate package smoke test packs the local build, installs it into an isolated
@@ -57,9 +59,14 @@ Record the dates and **observed values**, leaving unmeasured fields blank:
 
 | Week ending | npm downloads (last 7 days) | GitHub issues opened/closed | Pilot projects with verified version | Notes/feedback |
 | --- | ---: | --- | --- | --- |
-| — | — | — | — | — |
+| 2026-12-26 | 90 | — | — | Public pre-0.4.0 baseline, fetched 2026-12-27. |
 
 - npm public downloads: `https://api.npmjs.org/downloads/point/last-week/arabic-intl`.
+  The 30-day public count was 942 for 2026-11-27 through 2026-12-26, from
+  `https://api.npmjs.org/downloads/point/last-month/arabic-intl`. The repository had
+  1 star and 0 forks when checked 2026-12-27; these are separate engagement signals,
+  not proof of production adoption. Verified pilot and unique-developer counts remain unknown.
+  Recheck the exact weekly window after release; record deltas only against comparable dates.
   These include CI and repeat downloads; they are not unique developers.
 - GitHub Issues and releases: record opening/closing dates and recurring defects.
 - A verified pilot means the package version is in its lockfile and its normal
