@@ -51,7 +51,7 @@ const LETTER = /\p{L}/u;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
 const LATIN_SCRIPT = /\p{Script=Latin}/u;
 const BIDI_CONTROL = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
-const PARAGRAPH_BREAK = /[\r\n\u0085\u2028\u2029]/u;
+const PARAGRAPH_BREAK = /[\r\n\u000B\u000C\u001C-\u001E\u0085\u2028\u2029]/u;
 
 export type ArabicLatinDirection = "rtl" | "ltr" | "neutral";
 
