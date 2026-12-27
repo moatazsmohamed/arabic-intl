@@ -9,7 +9,7 @@ export const RULES = [
   { id: "physical-border", severity: "warn", re: /border-(left|right)(-(width|style|color))?\s*:/, fix: "border-inline-start / border-inline-end", autofix: (s) => s.replace(/border-left/g, "border-inline-start").replace(/border-right/g, "border-inline-end") },
   { id: "physical-radius", severity: "warn", re: /border-(top|bottom)-(left|right)-radius\s*:/, fix: "border-start-start-radius / border-start-end-radius / border-end-start-radius / border-end-end-radius" },
   { id: "letter-spacing-arabic", severity: "error", re: /letter-spacing\s*:(?!\s*0(?=[;}\s"'])|\s*normal\b)/, fix: "letter-spacing: 0 for Arabic — it tears connected letters apart", autofix: (s) => s.replace(/letter-spacing\s*:\s*[^;}"']+/g, "letter-spacing: 0") },
-  { id: "tailwind-physical", severity: "error", re: /\b(ml|mr|pl|pr|text-left|text-right|border-l|border-r|rounded-l|rounded-r|space-x|divide-x)-/, fix: "Use ms-/me-/ps-/pe-/start-/end-/text-start/text-end; space-x needs space-x-reverse in RTL" },
+  { id: "tailwind-physical", severity: "error", re: /\b(?:ml|mr|pl|pr|space-x|divide-x)-|\b(?:text-left|text-right|border-l|border-r|rounded-l|rounded-r)(?=$|[\s"'`}>/-])/, fix: "Use ms-/me-/ps-/pe-/start-/end-/text-start/text-end; space-x needs space-x-reverse in RTL" },
   { id: "tailwind-physical-position", severity: "error", re: /\b(left|right)-\d/, fix: "Use start- / end- instead of left- / right-" },
   { id: "translate-x", severity: "warn", re: /translateX\(|translate-x-/, fix: "Transforms do not flip in RTL — check the sign per direction" },
   { id: "scale-x-flip-all", severity: "warn", re: /scaleX\(\s*-1\s*\)|-scale-x-100/, fix: "Flip direction, not meaning: arrows flip, play/clock/checkmarks stay" },

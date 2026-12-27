@@ -64,7 +64,8 @@
     "LICENSE",
     "rtl-lint/src",
     "rtl-lint/bin",
-    "rtl-lint/README.md"
+    "rtl-lint/README.md",
+    "ADOPTION.md"
   ],
   "engines": {
     "node": ">=18"
@@ -75,9 +76,10 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test test/*.test.ts",
     "pack:check": "npm pack --dry-run",
-    "prepublishOnly": "npm run build && npm test",
+    "prepublishOnly": "npm run build && npm test && npm run test:rtl-lint",
     "bench": "npm run build && node bench/bench.mjs",
-    "test:rtl-lint": "node --test rtl-lint/test/*.test.mjs"
+    "test:rtl-lint": "node --test rtl-lint/test/*.test.mjs",
+    "test:package": "node scripts/package-smoke.mjs"
   },
   "publishConfig": {
     "access": "public"

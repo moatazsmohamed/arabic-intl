@@ -39,3 +39,13 @@ test("tailwind position and space-x flagged", () => {
   assert.ok(ids('<div class="left-4 space-x-2">').includes("tailwind-physical-position"));
   assert.ok(ids('<div class="space-x-2">').includes("tailwind-physical"));
 });
+
+
+test("bare and variant-prefixed physical Tailwind utilities are caught", () => {
+  for (const utility of ["text-left", "text-right", "border-l", "rounded-r", "md:text-right", "hover:border-r-2"]) {
+    assert.ok(ids(`<div class="${utility}">`).includes("tailwind-physical"), utility);
+  }
+  for (const utility of ["text-start", "border-s", "rounded-e", "text-leftish", "border-lateral"]) {
+    assert.ok(!ids(`<div class="${utility}">`).includes("tailwind-physical"), utility);
+  }
+});
