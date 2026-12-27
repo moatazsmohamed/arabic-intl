@@ -539,3 +539,8 @@ MIT.
 ## Engineer's review route
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the locale and packaging checklist and [SECURITY.md](SECURITY.md) for responsible reporting. The [npm package](https://www.npmjs.com/package/arabic-intl), [release history](https://github.com/moatazsmohamed/arabic-intl/releases), and [CI runs](https://github.com/moatazsmohamed/arabic-intl/actions) are distinct sources: a manifest change is not a published package.
+
+
+## Next toolkit milestone (development branch only)
+
+See the [Arabic localization toolkit roadmap](LOCALIZATION_ROADMAP.md) and [strict numeric input guide](docs/LOCALIZATION_INPUT.md). The new `arabic-intl/input` subpath is prepared for a future release, not present in published 0.4.0. It preserves the current root formatting APIs and RTL-lint tooling.
