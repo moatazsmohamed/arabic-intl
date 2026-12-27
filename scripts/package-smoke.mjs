@@ -25,12 +25,17 @@ try {
     'import assert from "node:assert/strict";',
     'import { createFormatter } from "arabic-intl";',
     'import { lintCode } from "arabic-intl/rtl-lint";',
+    'import { parseLocalizedDecimal, parseLocalizedPercent } from "arabic-intl/input";',
+    'assert.deepEqual(parseLocalizedDecimal("١٬٢٣٤٫٥٠"), {ok:true,normalized:"1234.50"});',
+    'assert.equal(parseLocalizedPercent("٤٢٫٥٪").value, 0.425);',
     'assert.equal(createFormatter({locale:"en-GB",timeZone:"UTC"}).number(1234, 0), "1,234");',
     'assert.equal(lintCode("<div class=text-left>").some(i => i.rule === "tailwind-physical"), true);',
   ].join("\n")]);
   node(["--input-type=commonjs", "-e", [
     'const assert = require("node:assert/strict");',
     'const { createFormatter } = require("arabic-intl");',
+    'const { parseLocalizedNumber } = require("arabic-intl/input");',
+    'assert.deepEqual(parseLocalizedNumber("۱۲۳"), {ok:true,value:123,normalized:"123"});',
     'assert.equal(createFormatter({locale:"en-GB",timeZone:"UTC"}).number(1234, 0), "1,234");',
   ].join("\n")]);
 
@@ -39,13 +44,17 @@ try {
   writeFileSync(join(temp, "consumer.mts"), [
     'import { createFormatter, type Formatter } from "arabic-intl";',
     'import { lintCode, type RtlIssue } from "arabic-intl/rtl-lint";',
+    'import { parseLocalizedDecimal, type DecimalResult } from "arabic-intl/input";',
+    'const parsed: DecimalResult = parseLocalizedDecimal("١٢");',
     'const formatter: Formatter = createFormatter({timeZone:"UTC"});',
     'const issues: RtlIssue[] = lintCode("<div class=text-left>");',
     'const formatted: string = formatter.number(42);',
-    'export { issues, formatted };',
+    'export { issues, formatted, parsed };',
   ].join("\n"));
   writeFileSync(join(temp, "consumer.cts"), [
     'import root = require("arabic-intl");',
+    'import input = require("arabic-intl/input");',
+    'export const parsed: input.NumberResult = input.parseLocalizedNumber("١٠");',
     'const formatter: root.Formatter = root.createFormatter({timeZone:"UTC"});',
     'export const formatted: string = formatter.number(42);',
   ].join("\n"));
@@ -66,7 +75,7 @@ try {
   assert.deepEqual(JSON.parse(good.stdout)[0].issues, []);
   assert.equal(bad.status, 1, bad.stderr);
   assert.ok(JSON.parse(bad.stdout)[0].issues.some((issue) => issue.rule === "tailwind-physical"));
-  console.log("Candidate package smoke: ESM, CommonJS, TypeScript consumer types, RTL-lint subpath and installed CLI passed.");
+  console.log("Candidate package smoke: ESM, CommonJS, TypeScript consumer types, input and RTL-lint subpaths, and installed CLI passed.");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

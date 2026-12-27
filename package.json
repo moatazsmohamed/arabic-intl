@@ -55,6 +55,16 @@
       "types": "./rtl-lint/src/index.d.ts",
       "import": "./rtl-lint/src/index.mjs",
       "default": "./rtl-lint/src/index.mjs"
+    },
+    "./input": {
+      "import": {
+        "types": "./dist/esm/input.d.ts",
+        "default": "./dist/esm/input.js"
+      },
+      "require": {
+        "types": "./dist/cjs/input.d.ts",
+        "default": "./dist/cjs/input.js"
+      }
     }
   },
   "files": [
