@@ -50,6 +50,16 @@
         "default": "./dist/cjs/index.js"
       }
     },
+    "./typography": {
+      "import": {
+        "types": "./dist/esm/typography.d.ts",
+        "default": "./dist/esm/typography.js"
+      },
+      "require": {
+        "types": "./dist/cjs/typography.d.ts",
+        "default": "./dist/cjs/typography.js"
+      }
+    },
     "./package.json": "./package.json",
     "./rtl-lint": {
       "types": "./rtl-lint/src/index.d.ts",
