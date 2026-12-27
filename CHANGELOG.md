@@ -4,6 +4,35 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-27
+
+### Added
+
+- A dependency-free RTL linter: import `lintCode`, `fixCode`, `scoreIssues` and rule
+  metadata from `arabic-intl/rtl-lint`, or scan files with the installed `rtl-lint`
+  command. The subpath supports ESM; the original root package remains dual ESM/CommonJS.
+- An RTL Toolkit playground using the candidate package's actual linter API.
+- Automated candidate tarball installation, root API compatibility against npm 0.3.0,
+  TypeScript consumer checks and CLI exit-code checks across supported Node versions.
+- Deterministic regressions for calendar arithmetic, Arabic digit/normalization round
+  trips and all supported phone plans; RTL checks for bare physical Tailwind utilities.
+- Repeated benchmark samples with Node/ICU/CPU metadata and JSON output, plus an
+  adoption measurement and pilot rollout guide without package telemetry.
+
+### Fixed
+
+- The RTL linter catches bare `text-left`, `text-right` and physical border/radius
+  utilities, including variant-prefixed classes.
+- Example contact details use fictional values; no actual contact number is embedded
+  in the packaged linter's example.
+- Release metadata, lockfile and changelog are validated before publication. A
+  publish requires a matching version tag; a dry run never publishes.
+
+### Compatibility
+
+- Existing `arabic-intl` root APIs are unchanged since 0.3.0. Node >=18, bundled
+  types, ESM/CommonJS root imports and zero runtime dependencies are retained.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

@@ -51,8 +51,9 @@ publishing, which needs a security key or passkey on the npm account.
 2. Add the section to `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD`
    heading. The release step copies that section into the GitHub Release, and
    fails the build if the section is missing.
-3. Bump `"version"` in `package.json` to the same number.
-4. Tag it `vx.y.z` and push the tag.
+3. Update the root `package.json` version and both root version fields in `package-lock.json` to the same number (`npm version <version> --no-git-tag-version` does this when starting from the previous version).
+4. Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:rtl-lint`, `npm run test:package`, `npm run test:compat`, and `npm run test:release`. Verify the GitHub candidate CI, including the RTL Toolkit build.
+5. Only after the owner approves the exact version, push its matching `vx.y.z` tag.
 
 From a clone:
 
@@ -71,15 +72,11 @@ From the GitHub website, without a clone:
    tag on publish" → Publish release.
 
 Both paths end the same way: the tag push starts the `Release` workflow, which
-runs `npm ci`, the typecheck, the 28 tests and the build, checks that the tag
-matches `package.json`, publishes with `--provenance --access public`, then
-creates or updates the GitHub Release with the changelog section as its notes.
+runs `npm ci`, typecheck, formatter/RTL tests, build, candidate tarball checks and public compatibility comparison. Before `npm publish`, it validates the package and lockfile versions, matching version tag and nonempty changelog section. Only then can it publish with `--provenance --access public` and create or update the GitHub Release with the validated release notes.
 
 ## Dry run
 
-Actions → Release → Run workflow, leaving `dry_run` ticked. That runs the same
-install, typecheck, tests and build without publishing or releasing anything. Use
-it after touching the workflow or the build config.
+Actions → Release → Run workflow, leaving `dry_run` ticked. This runs the same checks without publishing or releasing anything. A manual non-dry run on a branch is refused; the workflow only publishes on a matching version tag.
 
 ## If a publish fails
 

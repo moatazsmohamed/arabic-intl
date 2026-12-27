@@ -79,7 +79,9 @@
     "prepublishOnly": "npm run build && npm test && npm run test:rtl-lint",
     "bench": "npm run build && node bench/bench.mjs",
     "test:rtl-lint": "node --test rtl-lint/test/*.test.mjs",
-    "test:package": "node scripts/package-smoke.mjs"
+    "test:package": "node scripts/package-smoke.mjs",
+    "test:compat": "node scripts/compatibility.mjs",
+    "test:release": "node scripts/release-preflight.mjs"
   },
   "publishConfig": {
     "access": "public"

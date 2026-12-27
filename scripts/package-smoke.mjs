@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const npmPath = process.env.npm_execpath;
 assert.ok(npmPath, "Run this check with npm run test:package");
@@ -33,16 +34,39 @@ try {
     'assert.equal(createFormatter({locale:"en-GB",timeZone:"UTC"}).number(1234, 0), "1,234");',
   ].join("\n")]);
 
+  // Check TypeScript declaration resolution as an actual external consumer,
+  // including NodeNext's distinct ESM and CommonJS root entry points.
+  writeFileSync(join(temp, "consumer.mts"), [
+    'import { createFormatter, type Formatter } from "arabic-intl";',
+    'import { lintCode, type RtlIssue } from "arabic-intl/rtl-lint";',
+    'const formatter: Formatter = createFormatter({timeZone:"UTC"});',
+    'const issues: RtlIssue[] = lintCode("<div class=text-left>");',
+    'const formatted: string = formatter.number(42);',
+    'export { issues, formatted };',
+  ].join("\n"));
+  writeFileSync(join(temp, "consumer.cts"), [
+    'import root = require("arabic-intl");',
+    'const formatter: root.Formatter = root.createFormatter({timeZone:"UTC"});',
+    'export const formatted: string = formatter.number(42);',
+  ].join("\n"));
+  const tsc = fileURLToPath(new URL("../node_modules/typescript/bin/tsc", import.meta.url));
+  node([tsc, "--noEmit", "--strict", "--target", "ES2022", "--module", "NodeNext",
+    "--moduleResolution", "NodeNext", "consumer.mts", "consumer.cts"]);
+
   const cli = join(temp, "node_modules", "arabic-intl", "rtl-lint", "bin", "rtl-lint.mjs");
   writeFileSync(join(temp, "clean.html"), '<html lang="ar" dir="rtl"><div class="text-start"></div></html>');
   writeFileSync(join(temp, "broken.html"), '<html lang="ar" dir="rtl"><div class="text-left"></div></html>');
   const good = spawnSync(process.execPath, [cli, "--json", "clean.html"], { cwd: temp, encoding: "utf8" });
+  // npm must resolve the installed bin name too, not just a direct source path.
+  const bin = spawnSync(process.execPath, [npmPath, "exec", "--offline", "--", "rtl-lint", "--json", "clean.html"], { cwd: temp, encoding: "utf8" });
+  assert.equal(bin.status, 0, bin.stderr);
+  assert.deepEqual(JSON.parse(bin.stdout)[0].issues, []);
   const bad = spawnSync(process.execPath, [cli, "--json", "broken.html"], { cwd: temp, encoding: "utf8" });
   assert.equal(good.status, 0, good.stderr);
   assert.deepEqual(JSON.parse(good.stdout)[0].issues, []);
   assert.equal(bad.status, 1, bad.stderr);
   assert.ok(JSON.parse(bad.stdout)[0].issues.some((issue) => issue.rule === "tailwind-physical"));
-  console.log("Candidate package smoke: ESM, CommonJS, RTL-lint subpath and CLI passed.");
+  console.log("Candidate package smoke: ESM, CommonJS, TypeScript consumer types, RTL-lint subpath and installed CLI passed.");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

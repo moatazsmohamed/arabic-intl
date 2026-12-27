@@ -63,3 +63,26 @@ jobs:
       - name: Run it
         run: ${{ matrix.command }}
         working-directory: examples/${{ matrix.example }}
+
+
+  release-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:release
+      - run: npm run test:compat
+      - name: Install the exact packed candidate into RTL Toolkit
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          pkg_version="$(node -p "require('./package.json').version")"
+          cd rtl-toolkit
+          npm install --no-save --package-lock=false --no-audit --no-fund "$RUNNER_TEMP/arabic-intl-$pkg_version.tgz"
+          node -e "if(require('arabic-intl/package.json').version !== '$pkg_version') process.exit(1)"
+          npm run build

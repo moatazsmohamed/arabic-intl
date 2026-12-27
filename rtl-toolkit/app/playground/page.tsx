@@ -17,7 +17,7 @@ function Card({ title, code, children }: { title: string; code: string; children
 export default function Playground() {
   const [amount, setAmount] = useState(25000);
   const [count, setCount] = useState(5);
-  const [phone, setPhone] = useState("01035712862");
+  const [phone, setPhone] = useState("01012345678");
   const [names, setNames] = useState("يوسف، أحمد، إبراهيم، آية، مريم، خالد");
   return (
     <main className="min-h-screen px-6 py-14 md:px-16">
@@ -45,8 +45,8 @@ export default function Playground() {
           <input dir="auto" value={names} onChange={e => setNames(e.target.value)} className="w-full rounded-xl border-2 border-[#16130e] p-3" />
           <p className="mt-2">{sortArabic(names.split("،").map(n => n.trim()).filter(Boolean)).join(" ← ")}</p>
         </Card>
-        <Card title="عزل bidi" code={`bidiIsolate("01035712862")`}>
-          <p>اتصل على {bidiIsolate("01035712862")} أو ابعت على {bidiIsolate("mtzm2225@gmail.com")} في أي وقت</p>
+        <Card title="عزل bidi" code={`bidiIsolate("01012345678")`}>
+          <p>اتصل على {bidiIsolate("01012345678")} أو ابعت على {bidiIsolate("reader@example.com")} في أي وقت</p>
           <p className="text-base text-[#16130e]">العزل بيمنع لخبطة الأرقام والإيميلات جوه النص العربي.</p>
         </Card>
       </div>
