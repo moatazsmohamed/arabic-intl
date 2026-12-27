@@ -53,6 +53,32 @@ try {
   node([tsc, "--noEmit", "--strict", "--target", "ES2022", "--module", "NodeNext",
     "--moduleResolution", "NodeNext", "consumer.mts", "consumer.cts"]);
 
+  // Typography is an independent candidate subpath, not part of the root API.
+  node(["--input-type=module", "-e", [
+    'import assert from "node:assert/strict";',
+    'import { graphemeLength, truncateGraphemes, isolateInlineText } from "arabic-intl/typography";',
+    'assert.equal(graphemeLength("مُحَمَّد"),4);',
+    'assert.equal(truncateGraphemes("مُحَمَّد",3),"مُحَ…");',
+    'assert.equal(isolateInlineText("CPU","ltr"),"\\u2066CPU\\u2069");',
+  ].join("\n")]);
+  node(["--input-type=commonjs", "-e", [
+    'const assert = require("node:assert/strict");',
+    'const { analyzeArabicLatinText, splitGraphemes } = require("arabic-intl/typography");',
+    'assert.equal(analyzeArabicLatinText("عربي CPU").mixedArabicLatin,true);',
+    'assert.deepEqual(splitGraphemes("👩🏽‍💻🇪🇬"),["👩🏽‍💻","🇪🇬"]);',
+  ].join("\n")]);
+  writeFileSync(join(temp, "consumer-typography.mts"), [
+    'import { analyzeArabicLatinText, type ArabicLatinAnalysis } from "arabic-intl/typography";',
+    'export const result: ArabicLatinAnalysis = analyzeArabicLatinText("عربي CPU");',
+  ].join("\n"));
+  writeFileSync(join(temp, "consumer-typography.cts"), [
+    'import typography = require("arabic-intl/typography");',
+    'export const result: typography.ArabicLatinDirection = typography.analyzeArabicLatinText("عربي").firstDirection;',
+  ].join("\n"));
+  node([tsc, "--noEmit", "--strict", "--target", "ES2022", "--module", "NodeNext",
+    "--moduleResolution", "NodeNext", "consumer-typography.mts", "consumer-typography.cts"]);
+  console.log("Typography candidate: ESM, CommonJS and TypeScript consumer declarations passed.");
+
   const cli = join(temp, "node_modules", "arabic-intl", "rtl-lint", "bin", "rtl-lint.mjs");
   writeFileSync(join(temp, "clean.html"), '<html lang="ar" dir="rtl"><div class="text-start"></div></html>');
   writeFileSync(join(temp, "broken.html"), '<html lang="ar" dir="rtl"><div class="text-left"></div></html>');
