@@ -495,3 +495,7 @@ Node 18 أو أحدث، أو أي متصفح به ICU كامل. بدون أي ا
 ### الترخيص
 
 MIT.
+
+## Engineer's review route
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the locale and packaging checklist and [SECURITY.md](SECURITY.md) for responsible reporting. The [npm package](https://www.npmjs.com/package/arabic-intl), [release history](https://github.com/moatazsmohamed/arabic-intl/releases), and [CI runs](https://github.com/moatazsmohamed/arabic-intl/actions) are distinct sources: a manifest change is not a published package.
