@@ -6,6 +6,7 @@
  * between machines, so read the shape, not the digits.
  */
 
+import { cpus } from "node:os";
 import {
   arabicPlural,
   currencyToWords,
@@ -40,8 +41,17 @@ const cases = [
   ["sortArabic(5)", () => sortArabic(words)],
 ];
 
-const WARMUP_MS = 200;
-const MEASURE_MS = 600;
+function boundedInteger(name, fallback, max) {
+  const value = Number(process.env[name] ?? fallback);
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) {
+    throw new RangeError(`${name} must be an integer from 1 to ${max}`);
+  }
+  return value;
+}
+
+const WARMUP_MS = boundedInteger("BENCH_WARMUP_MS", 200, 10000);
+const MEASURE_MS = boundedInteger("BENCH_MEASURE_MS", 600, 30000);
+const SAMPLE_COUNT = boundedInteger("BENCH_SAMPLES", 3, 20);
 
 function measure(fn) {
   const end = process.hrtime.bigint() + BigInt(WARMUP_MS) * 1_000_000n;
@@ -60,15 +70,49 @@ function measure(fn) {
   return { ops, opsPerSecond: (ops / elapsedNs) * 1e9, nsPerOp: elapsedNs / ops };
 }
 
-const format = (value) =>
-  value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : `${Math.round(value / 1000)}k`;
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
-console.log(`arabic-intl benchmark · node ${process.version} · ${process.platform}/${process.arch}`);
-console.log("");
-console.log("case".padEnd(26) + "ops/sec".padStart(12) + "ns/op".padStart(12));
-console.log("-".repeat(50));
+const results = cases.map(([name, fn]) => {
+  const samples = Array.from({ length: SAMPLE_COUNT }, () => measure(fn));
+  return {
+    name,
+    samples,
+    medianNsPerOp: median(samples.map((s) => s.nsPerOp)),
+    medianOpsPerSecond: median(samples.map((s) => s.opsPerSecond)),
+    minNsPerOp: Math.min(...samples.map((s) => s.nsPerOp)),
+    maxNsPerOp: Math.max(...samples.map((s) => s.nsPerOp)),
+  };
+});
 
-for (const [name, fn] of cases) {
-  const { opsPerSecond, nsPerOp } = measure(fn);
-  console.log(name.padEnd(26) + format(opsPerSecond).padStart(12) + Math.round(nsPerOp).toString().padStart(12));
+const report = {
+  schemaVersion: 1,
+  environment: {
+    node: process.version,
+    v8: process.versions.v8,
+    icu: process.versions.icu,
+    platform: process.platform,
+    arch: process.arch,
+    cpu: cpus()[0]?.model ?? "unknown",
+  },
+  config: { warmupMs: WARMUP_MS, measureMs: MEASURE_MS, samples: SAMPLE_COUNT },
+  cases: results,
+};
+
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  const format = (value) => value >= 1_000_000
+    ? `${(value / 1_000_000).toFixed(2)}M`
+    : value >= 1000 ? `${Math.round(value / 1000)}k` : Math.round(value).toString();
+  console.log(`arabic-intl benchmark · node ${process.version} · ${process.platform}/${process.arch} · ICU ${process.versions.icu}`);
+  console.log(`${SAMPLE_COUNT} samples; ${WARMUP_MS}ms warmup and ${MEASURE_MS}ms measurement per sample`);
+  console.log("case".padEnd(26) + "median ops/s".padStart(15) + "median ns/op".padStart(15));
+  console.log("-".repeat(56));
+  for (const { name, medianOpsPerSecond, medianNsPerOp } of results) {
+    console.log(name.padEnd(26) + format(medianOpsPerSecond).padStart(15) + Math.round(medianNsPerOp).toString().padStart(15));
+  }
 }

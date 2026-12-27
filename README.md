@@ -315,10 +315,12 @@ cd examples/node && npm install && npm start
 
 ```bash
 npm run bench
+# Machine-readable benchmark with three repeat samples:
+npm run build && node bench/bench.mjs --json > benchmark.json
 ```
 
 A fixed-time benchmark of the calls an app makes in a render loop, on the built package.
-On a Node 22 x64 machine:
+It now reports median and per-sample timings, with Node, ICU and CPU metadata. Compare runs on the same machine, not arbitrary CI runners. The following is the historical Node 22 x64 example, not a new measurement:
 
 | case | ops/sec | ns/op |
 | --- | --- | --- |
@@ -334,6 +336,8 @@ On a Node 22 x64 machine:
 The `Intl` formatters are cached by a cheap string key instead of a `JSON.stringify` of
 an options object, and `hijri()` caches its calendar formatters too: building one costs
 about 100µs, so caching took it from 8k to 277k calls a second.
+
+See [quality and adoption](./ADOPTION.md) for reproducible checks, pilot rollouts and how to report real usage without adding tracking to the library.
 
 ## Requirements
 

@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,11 +25,20 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: npm run test:rtl-lint
+      - run: npm run test:package
       - name: Smoke test both module formats
         run: |
           node -e "const m = require('./dist/cjs/index.js'); if (typeof m.createFormatter !== 'function') process.exit(1)"
           node --input-type=module -e "import('./dist/esm/index.js').then((m) => { if (typeof m.createFormatter !== 'function') process.exit(1) })"
       - run: npm run pack:check
+      - name: Benchmark output smoke (not a timing gate)
+        if: matrix.node == 22
+        env:
+          BENCH_WARMUP_MS: 5
+          BENCH_MEASURE_MS: 10
+          BENCH_SAMPLES: 1
+        run: node bench/bench.mjs --json | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const r=JSON.parse(s);if(!r.environment.node||!r.cases.length||r.cases.some(c=>!Number.isFinite(c.medianNsPerOp)||c.medianNsPerOp<=0))process.exit(1)})'
 
   examples:
     runs-on: ubuntu-latest
