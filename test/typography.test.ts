@@ -83,7 +83,7 @@ test("inline isolation removes embedded bidi controls, not joiners or marks", ()
 });
 
 test("inline isolation rejects text across paragraph boundaries", () => {
-  for (const sep of ["\r", "\n", "\r\n", "\u0085", "\u2028", "\u2029"]) {
+  for (const sep of ["\r", "\n", "\r\n", "\u000B", "\u000C", "\u001C", "\u001D", "\u001E", "\u0085", "\u2028", "\u2029"]) {
     assert.throws(() => isolateInlineText("عربي" + sep + "English"), RangeError);
   }
 });
