@@ -288,6 +288,14 @@ hasBidiConflict("أضف 12 ملف");       // true — needs an isolate
 `bidiIsolate` wraps a Latin word, a number or a unit in U+2068 … U+2069 so it cannot
 reorder its Arabic neighbours. `hasBidiConflict` tells you when that is needed.
 
+## Typography toolkit (next release — draft)
+
+The proposed `arabic-intl/typography` subpath uses native Unicode segmentation
+for Arabic-mark-safe and emoji-safe counts/truncation, recognizes mixed Arabic/Latin
+labels, and isolates plain-text inline labels after removing existing bidi controls.
+See [typography integration guide](docs/LOCALIZATION_TYPOGRAPHY.md) for examples,
+accessibility and limits. These APIs are in the development candidate, not npm 0.4.0.
+
 ## Plurals
 
 ```ts
