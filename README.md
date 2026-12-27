@@ -1,3 +1,20 @@
+<!-- project-profile-20261227 -->
+# ع · arabic-intl
+
+**Arabic by design. Intl by foundation.**
+
+A dependency-free TypeScript toolkit for Arabic-first numbers, currencies, dates, durations, number-to-words and bidirectional text. The browser playground makes locale-sensitive behavior inspectable, while separate RTL tooling helps developers review directionality in their own projects.
+
+[Package on npm](https://www.npmjs.com/package/arabic-intl) · [Interactive playground](https://moatazsmohamed.github.io/arabic-intl/) · [Changelog](CHANGELOG.md)
+
+- **Runtime:** native Intl, ESM and CommonJS.
+- **Engineering:** typed APIs, automated locale and edge-case checks, documented release workflow.
+- **Discover:** [Playground source](docs/index.html) · [RTL lint documentation](rtl-lint/README.md).
+
+The repository may contain changes not yet published to npm; use the package registry for the installed release version.
+
+---
+
 # arabic-intl
 
 [![npm version](https://img.shields.io/npm/v/arabic-intl)](https://www.npmjs.com/package/arabic-intl)
