@@ -89,7 +89,7 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "bin": {
     "rtl-lint": "./rtl-lint/bin/rtl-lint.mjs"
